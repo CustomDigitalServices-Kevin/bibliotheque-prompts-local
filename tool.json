@@ -1,0 +1,9 @@
+{
+  "slug": "bibliotheque-prompts",
+  "repo": "bibliotheque-prompts-local",
+  "port": 4186,
+  "name": {
+    "fr": "Bibliothèque de prompts",
+    "en": "Prompt Library Studio"
+  }
+}
