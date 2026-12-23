@@ -1,28 +1,27 @@
 import { useState } from "react";
-import { countCharacters } from "../core/count";
-import { useLocale } from "../i18n/context";
-import { CopyButton } from "./CopyButton";
+import { ExportPanel } from "../components/ExportPanel";
+import { ImportPanel } from "../components/ImportPanel";
+import { LibraryList } from "../components/LibraryList";
+import { Notices, StorageStatus } from "../components/Notices";
+import { PromptPanel } from "../components/PromptPanel";
+import { useStudio } from "./useStudio";
+import "./tool.css";
 
 export function Tool() {
-  const { t } = useLocale();
-  const [text, setText] = useState("");
-  const count = String(countCharacters(text));
+  const studio = useStudio();
+  const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
   return (
-    <section>
-      <label>
-        {t.input}
-        <textarea
-          data-testid="input"
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-        />
-      </label>
-      <p>
-        {t.count} <output data-testid="count">{count}</output>
-      </p>
-      <CopyButton text={count} testId="copy" />
-    </section>
+    <>
+      <StorageStatus studio={studio} />
+      <div className="studio">
+        <LibraryList studio={studio} selection={selection} setSelection={setSelection} />
+        <PromptPanel studio={studio} />
+      </div>
+      <div className="transfer">
+        <ExportPanel studio={studio} selection={selection} />
+        <ImportPanel studio={studio} />
+      </div>
+      <Notices studio={studio} />
+    </>
   );
 }

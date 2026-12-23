@@ -1,0 +1,57 @@
+import { findPrompt, saveDraft } from "../core/library";
+import { type Content, currentVersion, sameContent } from "../core/model";
+import { checkContent } from "../core/validate";
+import type { Messages } from "../i18n/messages";
+import type { StudioState } from "./studioState";
+
+const blank: Content = { title: "", category: "", text: "" };
+
+export function draftActions(state: StudioState, t: Messages) {
+  const { library, drafts, putDraft, dropDraft } = state;
+
+  function edit(id: string, part: Partial<Content>) {
+    const prompt = findPrompt(library, id);
+    const draft = drafts.get(id);
+    const base = draft ? draft.base : prompt ? currentVersion(prompt) : null;
+    const { title, category, text } = { ...(draft?.content ?? base ?? blank), ...part };
+    const content = { title, category, text };
+    if (sameContent(content, base ?? blank)) dropDraft(id);
+    else putDraft({ id, base, content });
+  }
+
+  /** Invalid content is left alone: the editor shows what to fix. */
+  function save(id: string, force = false) {
+    const draft = drafts.get(id);
+    if (!draft) return;
+    const checked = checkContent({ ...draft.content });
+    if (!checked.ok) return;
+    const savedAt = new Date().toISOString();
+    let added = false as boolean;
+    const saved = state.run(id, (current) => {
+      const outcome = saveDraft(current, { ...draft, content: checked.value }, savedAt, force);
+      added = outcome.ok && outcome.library !== current;
+      return outcome;
+    });
+    if (!saved) return;
+    dropDraft(id);
+    state.setOpened({ id, isNew: false });
+    state.setNotice({ text: added ? t.notices.saved : t.notices.unchanged });
+  }
+
+  function discard(id: string) {
+    const draft = drafts.get(id);
+    if (!draft) return;
+    dropDraft(id);
+    state.setProblem(null);
+    state.setNotice({
+      text: t.notices.discarded,
+      undo: () => {
+        putDraft(draft);
+        state.setOpened({ id, isNew: draft.base === null });
+        state.setNotice(null);
+      },
+    });
+  }
+
+  return { edit, save, discard };
+}

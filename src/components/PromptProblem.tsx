@@ -1,0 +1,49 @@
+import { useLocale } from "../i18n/context";
+import type { Studio } from "../ui/useStudio";
+
+export function PromptProblem({ studio, id }: { studio: Studio; id: string }) {
+  const { t } = useLocale();
+  const problem = studio.problem?.id === id ? studio.problem.code : null;
+  const overwrite = problem === "conflict" || problem === "gone";
+  return (
+    <div role="alert">
+      {problem && (
+        <div className="warning" data-testid="prompt-problem">
+          <p>{t.problems[problem]}</p>
+          <div className="actions">
+            {overwrite && studio.drafts.has(id) && (
+              <button
+                data-testid="keep-mine"
+                onClick={() => {
+                  studio.save(id, true);
+                }}
+              >
+                {problem === "conflict" ? t.keepMine : t.saveAgain}
+              </button>
+            )}
+            {problem === "conflict" && (
+              <button
+                data-testid="take-other"
+                onClick={() => {
+                  studio.discard(id);
+                }}
+              >
+                {t.takeOther}
+              </button>
+            )}
+            {problem === "versions" && (
+              <button
+                data-testid="drop-oldest"
+                onClick={() => {
+                  studio.dropOldest(id);
+                }}
+              >
+                {t.dropOldest}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

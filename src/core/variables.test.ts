@@ -1,0 +1,78 @@
+import { expect, test } from "vitest";
+import {
+  fillTemplate,
+  ignoredBraces,
+  missingVariables,
+  parseTemplate,
+  variableNames,
+} from "./variables";
+
+const names = (text: string) => variableNames(parseTemplate(text));
+const fill = (text: string, values: Record<string, string> = {}) =>
+  fillTemplate(parseTemplate(text), new Map(Object.entries(values)))
+    .map((part) => part.text)
+    .join("");
+
+test("lists each variable once, in order, with accents and spaces", () => {
+  expect(names("{{prénom}} {{ nom  du client }} {{prénom}} {{l'objet}}")).toEqual([
+    "prénom",
+    "nom du client",
+    "l'objet",
+  ]);
+  // The same letter typed as one or two code points is one variable.
+  expect(names("{{pr\u00e9nom}} {{pre\u0301nom}}")).toEqual(["pr\u00e9nom"]);
+});
+
+test("FICHE: a missing variable is reported and keeps its marker", () => {
+  const parts = parseTemplate("Bonjour {{nom}}, le {{date}} à {{lieu}}");
+  const values = new Map([
+    ["nom", "Ada"],
+    ["date", "   "],
+  ]);
+  expect(missingVariables(parts, values)).toEqual(["date", "lieu"]);
+  expect(fillTemplate(parts, values)).toEqual([
+    { text: "Bonjour ", state: "text" },
+    { text: "Ada", state: "filled" },
+    { text: ", le ", state: "text" },
+    { text: "{{date}}", state: "missing" },
+    { text: " à ", state: "text" },
+    { text: "{{lieu}}", state: "missing" },
+  ]);
+});
+
+test("writes literal braces with an exclamation mark", () => {
+  expect(names("{{!nom}}")).toEqual([]);
+  expect(fill("{{!nom}} {{!!nom}} {{!}}")).toBe("{{nom}} {{!nom}} {{}}");
+});
+
+test("leaves other braces, JSON and Windows paths untouched", () => {
+  const text = 'a { b } {"a":{"b":1}} {{#if x}} {{}} {{ouvert C:\\dir\\ {{a\nb}} }}';
+  expect(fill(text)).toBe(text);
+  expect(names(text)).toEqual([]);
+  expect(ignoredBraces(parseTemplate(text))).toEqual(["{{#if x}}", "{{}}"]);
+  expect(fill("C:\\{{dossier}} {{{x}}}", { dossier: "tmp", x: "1" })).toBe("C:\\tmp {1}");
+});
+
+test("inserts values once, whatever they contain", () => {
+  expect(fill("{{a}}-{{b}}", { a: "{{b}} $& $1", b: "<b>" })).toBe("{{b}} $& $1-<b>");
+});
+
+test("treats object property names like any other variable", () => {
+  const parts = parseTemplate("{{__proto__}} {{constructor}}");
+  expect(missingVariables(parts, new Map())).toEqual(["__proto__", "constructor"]);
+  const values = new Map([["__proto__", "x"]]);
+  expect(missingVariables(parts, values)).toEqual(["constructor"]);
+  expect(Object.hasOwn(Object.prototype, "x")).toBe(false);
+});
+
+test("limits a name to 60 characters", () => {
+  expect(names("{{" + "a".repeat(60) + "}}")).toHaveLength(1);
+  expect(names("{{" + "a".repeat(61) + "}}")).toHaveLength(0);
+});
+
+test("stays fast on a text made of braces", () => {
+  const start = performance.now();
+  parseTemplate("{".repeat(20_000));
+  parseTemplate("{{a".repeat(6_600));
+  expect(performance.now() - start).toBeLessThan(500);
+});
