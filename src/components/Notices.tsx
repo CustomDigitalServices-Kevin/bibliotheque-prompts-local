@@ -23,9 +23,11 @@ export function StorageStatus({ studio }: { studio: Studio }) {
   return (
     <div role="alert" className="warning" data-testid="damaged">
       <p>
-        {damaged.lost === null
-          ? t.storage.damagedAll
-          : count(language, t.storage.damagedSome, damaged.lost)}
+        {damaged.isNewer
+          ? t.storage.newer
+          : damaged.lost === null
+            ? t.storage.damagedAll
+            : count(language, t.storage.damagedSome, damaged.lost)}
       </p>
       <div className="actions">
         <button
@@ -36,12 +38,14 @@ export function StorageStatus({ studio }: { studio: Studio }) {
         >
           {t.storage.downloadRaw}
         </button>
-        <ConfirmButton
-          testId="repair"
-          label={t.storage.repair}
-          question={t.storage.repairQuestion}
-          action={studio.repairStorage}
-        />
+        {!damaged.isNewer && (
+          <ConfirmButton
+            testId="repair"
+            label={t.storage.repair}
+            question={t.storage.repairQuestion}
+            action={studio.repairStorage}
+          />
+        )}
       </div>
     </div>
   );

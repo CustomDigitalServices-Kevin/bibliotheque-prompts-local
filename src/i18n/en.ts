@@ -105,6 +105,8 @@ export const en: Dictionary<typeof fr> = {
       other:
         "{n} stored prompts cannot be read. Nothing was erased and nothing will be written until you choose.",
     },
+    newer:
+      "The stored library comes from a newer version of the tool. Nothing was erased and nothing will be written. Reload the page.",
     downloadRaw: "Download the original content",
     repair: "Erase what cannot be read",
     repairQuestion: "Have you downloaded the original content? It will be lost.",

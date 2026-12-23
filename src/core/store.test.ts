@@ -76,6 +76,16 @@ test("unreadable content blocks every write until the user decides", () => {
   expect(store.change(() => done([a])).ok).toBe(true);
 });
 
+test("content of a newer version is never replaced", () => {
+  const raw = JSON.stringify({ format: "cds-prompt-library", version: 2, prompts: [a] });
+  const { storage, store } = stored(raw);
+  expect(store.read().damaged).toEqual({ raw, lost: null, isNewer: true });
+  const refused = { ok: false, problem: { code: "newer" } };
+  expect(store.change(() => done([a]))).toEqual(refused);
+  expect(store.repair()).toEqual(refused);
+  expect(storage.getItem(KEY)).toBe(raw);
+});
+
 test("one damaged prompt does not hide the others", () => {
   const raw = JSON.stringify({ format: "cds-prompt-library", version: 1, prompts: [a, { id: 1 }] });
   const { store } = stored(raw);

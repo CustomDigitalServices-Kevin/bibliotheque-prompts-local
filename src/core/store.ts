@@ -7,11 +7,17 @@ export type KeyValue = Pick<Storage, "getItem" | "setItem">;
 export interface Reading {
   library: Library;
   /** Content that cannot be read in full. It stays untouched until the user decides. */
-  damaged: { raw: string; lost: number | null } | null;
+  damaged: {
+    raw: string;
+    lost: number | null;
+    /** Written by a newer version of the tool: this one must never replace it. */
+    isNewer?: true;
+  } | null;
 }
 
 export type StoreProblem =
   | { code: "damaged" }
+  | { code: "newer" }
   /** `library` is the refused change, so that it can still be exported. */
   | { code: "size" | "write"; library: Library };
 
@@ -66,13 +72,17 @@ export class LibraryStore {
   private parse(raw: string | null): Reading {
     if (raw === null) return { library: [], damaged: null };
     const opened = openLibrary(raw);
-    if (!opened.ok) return { library: [], damaged: { raw, lost: null } };
+    if (!opened.ok) {
+      const isNewer = opened.problem.code === "newer";
+      return { library: [], damaged: { raw, lost: null, ...(isNewer && { isNewer }) } };
+    }
     const lost = opened.invalid.length;
     return { library: opened.prompts, damaged: lost ? { raw, lost } : null };
   }
 
   change<P extends string>(operation: (library: Library) => Outcome<P>): Change<P> {
     const { library, damaged } = this.read();
+    if (damaged?.isNewer) return { ok: false, problem: { code: "newer" } };
     if (damaged) return { ok: false, problem: { code: "damaged" } };
     const outcome = operation(library);
     if (!outcome.ok) return { ok: false, problem: { code: outcome.problem } };
@@ -81,7 +91,9 @@ export class LibraryStore {
 
   /** Replaces damaged content with the prompts that can be read. */
   repair(): Change<never> {
-    return this.write(this.read().library);
+    const { library, damaged } = this.read();
+    if (damaged?.isNewer) return { ok: false, problem: { code: "newer" } };
+    return this.write(library);
   }
 
   private write(library: Library): Change<never> {

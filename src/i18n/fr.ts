@@ -106,6 +106,8 @@ export const fr = {
       other:
         "{n} prompts mémorisés sont illisibles. Rien n'a été effacé et rien ne sera écrit avant votre choix.",
     },
+    newer:
+      "La bibliothèque mémorisée vient d'une version plus récente de l'outil. Rien n'a été effacé et rien ne sera écrit. Rechargez la page.",
     downloadRaw: "Télécharger le contenu d'origine",
     repair: "Effacer ce qui est illisible",
     repairQuestion: "Avez-vous téléchargé le contenu d'origine ? Il sera perdu.",

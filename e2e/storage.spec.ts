@@ -114,6 +114,30 @@ test("damaged content is never erased without a decision", async ({ page }) => {
   await expect(page.getByTestId("card")).toHaveCount(2);
 });
 
+test("a library from a newer version is kept, with no offer to erase it", async ({ page }) => {
+  await openApp(page);
+  const raw = JSON.stringify({ format: "cds-prompt-library", version: 2, prompts: [] });
+  await page.evaluate(
+    ([key, value]) => {
+      localStorage.setItem(key, value);
+    },
+    [LIBRARY_KEY, raw] as const,
+  );
+  await page.reload();
+  await expect(page.getByTestId("damaged")).toContainText("version plus récente");
+  await expect(page.getByTestId("download-raw")).toBeVisible();
+  await expect(page.getByTestId("repair")).toHaveCount(0);
+  await createPrompt(page, "Nouveau", "deux");
+  await expect(page.getByTestId("failure")).toContainText("version plus récente");
+  expect(await storedLibrary(page)).toBe(raw);
+  await accessible(page);
+  await fits(page);
+  await page.screenshot({
+    path: `test-results/newer-${String(page.viewportSize()?.width)}.png`,
+    fullPage: true,
+  });
+});
+
 test("a full history asks before deleting old versions", async ({ page }) => {
   await openApp(page);
   const base = filePrompt("a", "Complet", "v");

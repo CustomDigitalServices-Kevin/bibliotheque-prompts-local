@@ -61,7 +61,8 @@ export function useStudioState() {
   function run(id: string, operation: (library: Library) => Outcome<EditProblem>): boolean {
     const result = stored.change(operation);
     const refusal = result.ok ? null : result.problem;
-    const blocked = refusal && ("library" in refusal || refusal.code === "damaged");
+    const blocked =
+      refusal && ("library" in refusal || refusal.code === "damaged" || refusal.code === "newer");
     setNotice(null);
     setFailure(blocked ? refusal : null);
     setProblem(refusal && !blocked ? { id, code: refusal.code } : null);

@@ -74,7 +74,11 @@ function useImport({ studio, prompts, close }: Props) {
       const { added, replaced } = total;
       studio.setNotice({ text: format(t.notices.imported, { added, replaced }) });
       close();
-    } else if ("library" in result.problem || result.problem.code === "damaged") {
+    } else if (
+      "library" in result.problem ||
+      result.problem.code === "damaged" ||
+      result.problem.code === "newer"
+    ) {
       studio.setFailure(result.problem);
     } else setProblem(result.problem.code);
   }
