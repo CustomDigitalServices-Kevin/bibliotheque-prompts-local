@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { accessible, fits, openApp } from "./helpers";
+import { accessible, fits, openApp, watchClipboard } from "./helpers";
 import { createPrompt, filePrompt, importText, libraryText, readDownload } from "./library";
 
 const words = {
@@ -13,8 +13,8 @@ const clipboard = async (page: Page) =>
 for (const language of ["fr", "en"] as const) {
   const { title, saved, restore } = words[language];
 
-  test("FICHE: a missing variable needs a decision, " + language, async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("FICHE: a missing variable needs a decision, " + language, async ({ page }) => {
+    await watchClipboard(page);
     await openApp(page, language);
     await page.evaluate(() => navigator.clipboard.writeText("before"));
     await page.getByTestId("examples").click();
