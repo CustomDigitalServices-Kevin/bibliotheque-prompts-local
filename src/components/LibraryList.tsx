@@ -130,7 +130,8 @@ export function LibraryList(props: Props) {
       <h2 id="library" tabIndex={-1}>
         {t.library}
       </h2>
-      <Creation studio={studio} />
+      {/* Until the damage is dealt with, nothing can be saved and prompts may be hidden. */}
+      {!studio.damaged && <Creation studio={studio} />}
       <LooseDrafts studio={studio} />
       {library.length > 0 && (
         <>

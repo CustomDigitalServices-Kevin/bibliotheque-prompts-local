@@ -88,15 +88,21 @@ test("stores a library close to the announced limit", async ({ page }) => {
 test("damaged content is never erased without a decision", async ({ page }) => {
   await openApp(page);
   const raw = libraryText([filePrompt("a", "Lisible", "un"), { id: "b" }]);
+  await page.getByTestId("new").click();
+  await page.getByTestId("edit-title").fill("Nouveau");
+  await page.getByTestId("edit-text").fill("deux");
   await page.evaluate(
     ([key, value]) => {
       localStorage.setItem(key, value);
     },
     [LIBRARY_KEY, raw] as const,
   );
-  await page.reload();
+  // Another tab damages the library while a prompt is being written.
+  await page.getByTestId("save").click();
   await expect(page.getByTestId("damaged")).toContainText("1 prompt mémorisé");
-  await createPrompt(page, "Nouveau", "deux");
+  await expect(page.getByTestId("new")).toHaveCount(0);
+  await expect(page.getByTestId("examples")).toHaveCount(0);
+  await expect(page.getByText("Votre bibliothèque est vide")).toHaveCount(0);
   await expect(page.getByTestId("failure")).toContainText("illisible");
   expect(await storedLibrary(page)).toBe(raw);
   await accessible(page);
@@ -117,25 +123,51 @@ test("damaged content is never erased without a decision", async ({ page }) => {
 test("a library from a newer version is kept, with no offer to erase it", async ({ page }) => {
   await openApp(page);
   const raw = JSON.stringify({ format: "cds-prompt-library", version: 2, prompts: [] });
+  await page.getByTestId("new").click();
+  await page.getByTestId("edit-title").fill("Nouveau");
+  await page.getByTestId("edit-text").fill("deux");
   await page.evaluate(
     ([key, value]) => {
       localStorage.setItem(key, value);
     },
     [LIBRARY_KEY, raw] as const,
   );
-  await page.reload();
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("failure")).toContainText("version plus récente");
   await expect(page.getByTestId("damaged")).toContainText("version plus récente");
   await expect(page.getByTestId("download-raw")).toBeVisible();
   await expect(page.getByTestId("repair")).toHaveCount(0);
-  await createPrompt(page, "Nouveau", "deux");
-  await expect(page.getByTestId("failure")).toContainText("version plus récente");
   expect(await storedLibrary(page)).toBe(raw);
+  // Reloading drops the draft: ask nothing, then look at the page as it opens.
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.reload();
+  await expect(page.getByTestId("damaged")).toBeVisible();
+  await expect(page.getByTestId("new")).toHaveCount(0);
+  await expect(page.getByTestId("examples")).toHaveCount(0);
+  await expect(page.getByText("Votre bibliothèque est vide")).toHaveCount(0);
   await accessible(page);
   await fits(page);
   await page.screenshot({
     path: `test-results/newer-${String(page.viewportSize()?.width)}.png`,
     fullPage: true,
   });
+});
+
+test("an unreadable library is not called empty", async ({ page }) => {
+  await openApp(page);
+  await expect(page.getByText("Votre bibliothèque est vide")).toBeVisible();
+  await page.evaluate((key) => {
+    localStorage.setItem(key, "{oops");
+  }, LIBRARY_KEY);
+  await page.reload();
+  await expect(page.getByTestId("damaged")).toContainText("illisible");
+  await expect(page.getByTestId("new")).toHaveCount(0);
+  await expect(page.getByTestId("examples")).toHaveCount(0);
+  await expect(page.getByText("Votre bibliothèque est vide")).toHaveCount(0);
+  await page.getByTestId("repair").click();
+  await page.getByTestId("repair-confirm").click();
+  await expect(page.getByText("Votre bibliothèque est vide")).toBeVisible();
+  await expect(page.getByTestId("new")).toBeVisible();
 });
 
 test("a full history asks before deleting old versions", async ({ page }) => {
