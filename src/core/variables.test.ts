@@ -13,6 +13,10 @@ const fill = (text: string, values: Record<string, string> = {}) =>
     .map((part) => part.text)
     .join("");
 
+test("a straight and a curly apostrophe make one variable", () => {
+  expect(names("{{l'âge}} {{l\u2019âge}}")).toEqual(["l'âge"]);
+});
+
 test("lists each variable once, in order, with accents and spaces", () => {
   expect(names("{{prénom}} {{ nom  du client }} {{prénom}} {{l'objet}}")).toEqual([
     "prénom",

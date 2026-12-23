@@ -12,7 +12,8 @@ export type Part =
   | { kind: "variable"; name: string };
 
 function variableName(content: string): string | null {
-  const name = content.trim().replace(/\s+/g, " ").normalize("NFC");
+  // Word processors turn a straight apostrophe into a curly one: both name the same variable.
+  const name = content.trim().replace(/\s+/g, " ").replaceAll("\u2019", "'").normalize("NFC");
   return name.length <= MAX_VARIABLE_NAME && NAME.test(name) ? name : null;
 }
 
