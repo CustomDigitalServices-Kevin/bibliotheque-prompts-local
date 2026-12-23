@@ -5,10 +5,12 @@ export const en: Dictionary<typeof fr> = {
   title: "Prompt Library Studio",
   tagline: "Organize your prompts, keep their versions and fill in their variables before copying.",
   privacy:
-    "Your prompts and their versions are stored in this browser, along with the interface language. Nothing is sent. Clearing the site data erases them, and Safari may do so after seven days without a visit: export a JSON file to keep them elsewhere. Variable values are not stored.",
+    "Your prompts and their versions are stored in this browser, along with the interface language. Nothing is sent. Clearing the site data erases them, and Safari may do so after seven days of use without interaction with this site: export a JSON file to keep them elsewhere. Variable values are not stored.",
   marks: "Independent tool by Custom Digital Services.",
   close: "Close",
   undo: "Undo",
+  cancel: "Delete nothing",
+  confirm: "Delete permanently",
   library: "My prompts",
   empty: "Your library is empty. Create a prompt, load the examples or import a file.",
   noMatch: "No prompt matches these filters.",
@@ -72,6 +74,7 @@ export const en: Dictionary<typeof fr> = {
   takeOther: "Show the other version",
   saveAgain: "Save it again",
   dropOldest: "Delete the 10 oldest versions",
+  dropQuestion: "These 10 versions will be lost. Continue?",
   history: {
     current: "Current version",
     show: "Show the text",
@@ -104,6 +107,7 @@ export const en: Dictionary<typeof fr> = {
     },
     downloadRaw: "Download the original content",
     repair: "Erase what cannot be read",
+    repairQuestion: "Have you downloaded the original content? It will be lost.",
     write:
       "The browser refused to save: the space for this site is full or blocked. Your stored library has not changed. Download it with this change, then free up some space.",
     size: "The library would exceed 4 million characters. Nothing has changed. Download it with this change, then delete some prompts.",

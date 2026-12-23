@@ -3,10 +3,12 @@ export const fr = {
   tagline:
     "Classez vos prompts, gardez leurs versions et remplissez leurs variables avant de copier.",
   privacy:
-    "Vos prompts et leurs versions sont mémorisés dans ce navigateur, avec la langue de l'interface. Rien n'est envoyé. Vider les données du site les efface, et Safari peut le faire après sept jours sans visite : exportez un fichier JSON pour les garder ailleurs. Les valeurs des variables ne sont pas mémorisées.",
+    "Vos prompts et leurs versions sont mémorisés dans ce navigateur, avec la langue de l'interface. Rien n'est envoyé. Vider les données du site les efface, et Safari peut le faire après sept jours d'utilisation sans interaction avec ce site : exportez un fichier JSON pour les garder ailleurs. Les valeurs des variables ne sont pas mémorisées.",
   marks: "Outil indépendant de Custom Digital Services.",
   close: "Fermer",
   undo: "Annuler",
+  cancel: "Ne rien supprimer",
+  confirm: "Supprimer définitivement",
   library: "Mes prompts",
   empty:
     "Votre bibliothèque est vide. Créez un prompt, chargez les exemples ou importez un fichier.",
@@ -73,6 +75,7 @@ export const fr = {
   takeOther: "Afficher l'autre version",
   saveAgain: "L'enregistrer à nouveau",
   dropOldest: "Supprimer les 10 plus anciennes versions",
+  dropQuestion: "Ces 10 versions seront perdues. Continuer ?",
   history: {
     current: "Version actuelle",
     show: "Voir le texte",
@@ -105,6 +108,7 @@ export const fr = {
     },
     downloadRaw: "Télécharger le contenu d'origine",
     repair: "Effacer ce qui est illisible",
+    repairQuestion: "Avez-vous téléchargé le contenu d'origine ? Il sera perdu.",
     write:
       "Le navigateur a refusé d'enregistrer : l'espace de ce site est plein ou bloqué. Votre bibliothèque mémorisée n'a pas changé. Téléchargez-la avec ce changement, puis libérez de la place.",
     size: "La bibliothèque dépasserait 4 millions de caractères. Rien n'a changé. Téléchargez-la avec ce changement, puis supprimez des prompts.",

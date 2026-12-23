@@ -35,6 +35,8 @@ pas du tout, et les autres onglets sont prévenus.
 
 - 500 prompts, 50 versions par prompt, 20 000 caractères par texte, 4 millions de caractères en tout.
   À 50 versions, l'outil refuse l'enregistrement et propose de supprimer les plus anciennes.
+- Le plafond de 4 millions de caractères a été vérifié dans Chromium seulement. Si un navigateur refuse
+  plus tôt, l'outil le dit et propose le téléchargement.
 - La bibliothèque n'est pas synchronisée entre appareils : passez par l'export.
 - Safari peut effacer ces données après sept jours d'utilisation du navigateur sans interaction avec le site.
 - Un prompt est reconnu à l'import par son identifiant, pas par son titre.
@@ -82,6 +84,8 @@ all, and other tabs are notified.
 
 - 500 prompts, 50 versions per prompt, 20,000 characters per text, 4 million characters in total. At 50
   versions, the tool refuses to save and offers to delete the oldest ones.
+- The 4 million character limit was checked in Chromium only. If a browser refuses earlier, the tool says
+  so and offers a download.
 - The library is not synchronized between devices: use the export.
 - Safari may erase this data after seven days of browser use without interaction with the site.
 - On import, a prompt is recognized by its identifier, not by its title.

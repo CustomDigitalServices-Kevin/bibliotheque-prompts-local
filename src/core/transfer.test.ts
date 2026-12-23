@@ -137,13 +137,13 @@ describe("file problems", () => {
     const text = wrap([prompt("ok", v1), item]);
     expect(read(text)).toEqual({ ok: false, problem: { code: "prompt", position: 2, reason } });
   });
+});
 
-  test("size and encoding are checked before the content", () => {
-    const large = readLibraryFile(new Uint8Array(12 * 1024 * 1024 + 1));
-    expect(large).toEqual({ ok: false, problem: { code: "size" } });
-    const latin1 = readLibraryFile(new Uint8Array([0x22, 0xe9, 0x22]));
-    expect(latin1).toEqual({ ok: false, problem: { code: "encoding" } });
-  });
+test("size and encoding are checked before the content", () => {
+  const large = readLibraryFile(new Uint8Array(12 * 1024 * 1024 + 1));
+  expect(large).toEqual({ ok: false, problem: { code: "size" } });
+  const latin1 = readLibraryFile(new Uint8Array([0x22, 0xe9, 0x22]));
+  expect(latin1).toEqual({ ok: false, problem: { code: "encoding" } });
 });
 
 test("a hostile file changes nothing outside its own prompts", () => {

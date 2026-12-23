@@ -1,5 +1,6 @@
 import { useLocale } from "../i18n/context";
 import type { Studio } from "../ui/useStudio";
+import { ConfirmButton } from "./ConfirmButton";
 
 export function PromptProblem({ studio, id }: { studio: Studio; id: string }) {
   const { t } = useLocale();
@@ -32,14 +33,14 @@ export function PromptProblem({ studio, id }: { studio: Studio; id: string }) {
               </button>
             )}
             {problem === "versions" && (
-              <button
-                data-testid="drop-oldest"
-                onClick={() => {
+              <ConfirmButton
+                testId="drop-oldest"
+                label={t.dropOldest}
+                question={t.dropQuestion}
+                action={() => {
                   studio.dropOldest(id);
                 }}
-              >
-                {t.dropOldest}
-              </button>
+              />
             )}
           </div>
         </div>

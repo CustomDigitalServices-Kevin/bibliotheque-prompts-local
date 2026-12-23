@@ -105,9 +105,46 @@ test("damaged content is never erased without a decision", async ({ page }) => {
   await page.getByTestId("download-raw").click();
   expect(readFileSync(await (await downloading).path(), "utf8")).toBe(raw);
   await page.getByTestId("repair").click();
+  await page.getByTestId("repair-cancel").click();
+  expect(await storedLibrary(page)).toBe(raw);
+  await page.getByTestId("repair").click();
+  await page.getByTestId("repair-confirm").click();
   await expect(page.getByTestId("damaged")).toHaveCount(0);
   await page.getByTestId("save").click();
   await expect(page.getByTestId("card")).toHaveCount(2);
+});
+
+test("a full history asks before deleting old versions", async ({ page }) => {
+  await openApp(page);
+  const base = filePrompt("a", "Complet", "v");
+  const versions = Array.from({ length: 50 }, (_, i) => ({
+    savedAt: "2026-01-05T10:00:00.000Z",
+    title: "Complet",
+    category: "",
+    text: "v" + String(i + 1),
+  }));
+  await page.evaluate(
+    ([key, value]) => {
+      localStorage.setItem(key, value);
+    },
+    [LIBRARY_KEY, libraryText([{ ...base, versions }])] as const,
+  );
+  await page.reload();
+  await page.getByTestId("card").getByRole("button").first().click();
+  await page.getByTestId("view-edit").click();
+  await page.getByTestId("edit-text").fill("v51");
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("prompt-problem")).toContainText("50 versions");
+  await page.getByTestId("drop-oldest").click();
+  await accessible(page);
+  await fits(page);
+  await page.getByTestId("drop-oldest-cancel").click();
+  await expect(page.getByTestId("card")).toContainText("50 versions");
+  await page.getByTestId("drop-oldest").click();
+  await page.getByTestId("drop-oldest-confirm").click();
+  await expect(page.getByTestId("card")).toContainText("40 versions");
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("card")).toContainText("41 versions");
 });
 
 test("works without storage and still exports", async ({ page }) => {

@@ -36,12 +36,21 @@ function useCloseWarning(active: boolean) {
   }, [active]);
 }
 
+function useNotice() {
+  const [notice, setNotice] = useState<Notice | null>(null);
+  /** A message that offers to undo stays until it is closed or replaced. */
+  function clearNotice() {
+    setNotice((current) => (current?.undo ? current : null));
+  }
+  return { notice, setNotice, clearNotice };
+}
+
 export function useStudioState() {
   const stored = useLibrary();
   const drafting = useDrafts();
   const [opened, setOpened] = useState<{ id: string; isNew: boolean } | null>(null);
   const [view, setView] = useState<View>("use");
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const { notice, setNotice, clearNotice } = useNotice();
   const [failure, setFailure] = useState<StoreProblem | null>(null);
   const [problem, setProblem] = useState<{ id: string; code: EditProblem } | null>(null);
   useCloseWarning(drafting.drafts.size > 0 || (!stored.persistent && stored.library.length > 0));
@@ -55,11 +64,6 @@ export function useStudioState() {
     setFailure(blocked ? refusal : null);
     setProblem(refusal && !blocked ? { id, code: refusal.code } : null);
     return result.ok;
-  }
-
-  /** A message that offers to undo stays until it is closed or replaced. */
-  function clearNotice() {
-    setNotice((current) => (current?.undo ? current : null));
   }
 
   function open(id: string, next: View, isNew = false) {

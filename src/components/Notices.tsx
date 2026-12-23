@@ -1,8 +1,12 @@
+import { useEffect } from "react";
 import { useLocale } from "../i18n/context";
 import { count } from "../i18n/format";
 import { downloadText } from "../ui/download";
 import { exportPrompts } from "../ui/exportFile";
 import type { Studio } from "../ui/useStudio";
+import { ConfirmButton } from "./ConfirmButton";
+
+const NOTICE_DURATION = 6000;
 
 /** Lasting problems of the storage itself, at the top of the page. */
 export function StorageStatus({ studio }: { studio: Studio }) {
@@ -32,9 +36,12 @@ export function StorageStatus({ studio }: { studio: Studio }) {
         >
           {t.storage.downloadRaw}
         </button>
-        <button data-testid="repair" onClick={studio.repairStorage}>
-          {t.storage.repair}
-        </button>
+        <ConfirmButton
+          testId="repair"
+          label={t.storage.repair}
+          question={t.storage.repairQuestion}
+          action={studio.repairStorage}
+        />
       </div>
     </div>
   );
@@ -75,6 +82,16 @@ function Message({ studio }: { studio: Studio }) {
   const { notice, setNotice, problem, setProblem, opened } = studio;
   // A problem of the open prompt is explained next to its save button.
   const elsewhere = problem && problem.id !== opened?.id ? problem : null;
+  // A plain confirmation leaves by itself. An offer to undo or a problem waits.
+  useEffect(() => {
+    if (!notice || notice.undo) return;
+    const timer = setTimeout(() => {
+      setNotice((current) => (current === notice ? null : current));
+    }, NOTICE_DURATION);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [notice, setNotice]);
   if (!notice && !elsewhere) return null;
   return (
     <div className="toast" data-testid="notice">

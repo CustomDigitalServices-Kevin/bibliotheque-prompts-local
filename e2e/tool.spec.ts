@@ -56,6 +56,8 @@ for (const language of ["fr", "en"] as const) {
       await expect(page.getByTestId("version")).toHaveCount(2);
       await page.getByRole("button", { name: restore }).click();
       await expect(page.getByTestId("version")).toHaveCount(3);
+      await expect(page.getByTestId("notice")).toBeVisible();
+      await expect(page.getByTestId("notice")).toHaveCount(0);
       await accessible(page);
       await fits(page);
       await page.screenshot({
