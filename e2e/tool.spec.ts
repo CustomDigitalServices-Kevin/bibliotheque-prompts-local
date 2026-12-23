@@ -125,6 +125,17 @@ test("deletion can be undone with its versions and its draft", async ({ page }) 
   await expect(page.getByTestId("edit-text")).toHaveValue("deux");
 });
 
+test("undoing a discard never replaces what was typed after it", async ({ page }) => {
+  await openApp(page);
+  await createPrompt(page, "À garder", "un");
+  await page.getByTestId("edit-text").fill("deux");
+  await page.getByTestId("discard").click();
+  await expect(page.getByTestId("undo")).toBeVisible();
+  await page.getByTestId("edit-text").fill("trois");
+  await expect(page.getByTestId("undo")).toHaveCount(0);
+  await expect(page.getByTestId("edit-text")).toHaveValue("trois");
+});
+
 test("drafts survive opening another prompt", async ({ page }) => {
   await openApp(page);
   await createPrompt(page, "Premier", "un");

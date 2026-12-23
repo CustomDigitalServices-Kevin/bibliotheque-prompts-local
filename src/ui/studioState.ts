@@ -9,6 +9,8 @@ export type View = "use" | "edit" | "history";
 export interface Notice {
   text: string;
   undo?: () => void;
+  /** Prompt whose discarded draft would come back. */
+  discarded?: string;
 }
 
 /** Unsaved edits stay here, one per prompt, so that opening another prompt loses nothing. */

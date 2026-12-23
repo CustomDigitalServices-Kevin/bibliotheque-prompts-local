@@ -10,6 +10,8 @@ export function draftActions(state: StudioState, t: Messages) {
   const { library, drafts, putDraft, dropDraft } = state;
 
   function edit(id: string, part: Partial<Content>) {
+    // Undoing an earlier discard would now replace what is being typed.
+    state.setNotice((current) => (current?.discarded === id ? null : current));
     const prompt = findPrompt(library, id);
     const draft = drafts.get(id);
     const base = draft ? draft.base : prompt ? currentVersion(prompt) : null;
@@ -45,6 +47,7 @@ export function draftActions(state: StudioState, t: Messages) {
     state.setProblem(null);
     state.setNotice({
       text: t.notices.discarded,
+      discarded: id,
       undo: () => {
         putDraft(draft);
         state.setOpened({ id, isNew: draft.base === null });
