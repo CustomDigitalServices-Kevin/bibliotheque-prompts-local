@@ -9,7 +9,7 @@ const fr: readonly Content[] = [
     text: `Rédige une réponse à ce message : {{message reçu}}
 
 Mon objectif : {{objectif}}
-Ton attendu : {{ton}}
+Ton attendu : {{ton=cordial et direct}}
 
 Commence par reconnaître le point principal de la personne. Donne une seule proposition concrète. Reste sous 150 mots. N'invente aucun fait : si une information manque, écris [à compléter].`,
   },
@@ -86,7 +86,7 @@ const en: readonly Content[] = [
     text: `Write a reply to this message: {{message received}}
 
 My goal: {{goal}}
-Tone: {{tone}}
+Tone: {{tone=friendly and direct}}
 
 Start by acknowledging the person's main point. Make one concrete proposal. Stay under 150 words. Do not invent facts: if something is missing, write [to complete].`,
   },

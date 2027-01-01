@@ -7,4 +7,4 @@ Pages read on 2026-12-23.
 - `storage` event, sent to the other tabs of the same origin only: https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event
 - `crypto.randomUUID`, HTTPS only: https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID
 
-The `{{name}}` and `{{!name}}` syntax belongs to this tool and follows no external standard.
+The `{{name}}`, `{{name=value}}` and `{{!name}}` syntax belongs to this tool and follows no external standard.

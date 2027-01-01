@@ -34,6 +34,7 @@ export const fr = {
   use: {
     variables: "Variables",
     none: "Ce prompt n'a pas de variable. Ajoutez par exemple {{sujet}} dans son texte.",
+    reset: "Effacer ce que j'ai saisi",
     result: "Texte final",
     copy: "Copier le texte final",
     missing: { one: "{n} variable vide : ", other: "{n} variables vides : " },
@@ -48,12 +49,13 @@ export const fr = {
     category: "Catégorie (facultatif)",
     text: "Texte du prompt",
     syntax:
-      "Écrivez {{sujet}} pour créer une variable. Un nom contient des lettres, des chiffres, des espaces, _ - . ou une apostrophe, sur 60 caractères au plus.",
+      "Écrivez {{sujet}} pour créer une variable, ou {{ton=cordial}} pour lui donner une valeur par défaut. Un nom contient des lettres, des chiffres, des espaces, _ - . ou une apostrophe, sur 60 caractères au plus.",
     literal:
       "Pour garder des accolades telles quelles, ajoutez un point d'exclamation : {{!sujet}} donne {{sujet}}.",
     length: "{n} sur {max} caractères",
     save: "Enregistrer une version",
     discard: "Abandonner les modifications",
+    duplicate: "Dupliquer",
     remove: "Supprimer ce prompt",
     saved: "À jour",
     problems: {

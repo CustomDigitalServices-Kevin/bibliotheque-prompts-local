@@ -1,4 +1,4 @@
-import { findPrompt, type Outcome } from "./library";
+import { findPrompt, freeTitle, type Outcome, titlesOf } from "./library";
 import {
   currentVersion,
   type Library,
@@ -128,15 +128,10 @@ export function planImport(library: Library, incoming: readonly Prompt[]): Impor
   });
 }
 
-/** Adds " (2)", " (3)"... to the current title so that both prompts can be told apart. */
+/** Renames the current version so that both prompts can be told apart. */
 function asCopy(prompt: Prompt, id: string, titles: ReadonlySet<string>): Prompt {
   const current = currentVersion(prompt);
-  let title = current.title;
-  for (let number = 2; titles.has(title); number += 1) {
-    const suffix = " (" + String(number) + ")";
-    title = current.title.slice(0, LIMITS.title - suffix.length).trimEnd() + suffix;
-  }
-  const renamed = { ...current, title };
+  const renamed = { ...current, title: freeTitle(current.title, titles) };
   const [first, ...rest] = prompt.versions;
   const versions = rest.length
     ? ([first, ...rest.slice(0, -1), renamed] as const)
@@ -166,7 +161,7 @@ export function applyImport(
   );
   if (moved) return { ok: false, problem: "changed" };
   const result = new Map(library.map((prompt) => [prompt.id, prompt]));
-  const titles = new Set(library.map((prompt) => currentVersion(prompt).title));
+  const titles = titlesOf(library);
   for (const { prompt, status, replaceable } of fresh) {
     const choice = choices.get(prompt.id) ?? "skip";
     const local = result.get(prompt.id);

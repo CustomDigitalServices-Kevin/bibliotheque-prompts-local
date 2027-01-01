@@ -67,6 +67,19 @@ export function saveDraft(
   return append(library, prompt, version);
 }
 
+/** Adds " (2)", " (3)"... until the title is free. */
+export function freeTitle(title: string, taken: ReadonlySet<string>): string {
+  let free = title;
+  for (let number = 2; taken.has(free); number += 1) {
+    const suffix = " (" + String(number) + ")";
+    free = title.slice(0, LIMITS.title - suffix.length).trimEnd() + suffix;
+  }
+  return free;
+}
+
+export const titlesOf = (library: Library): Set<string> =>
+  new Set(library.map((prompt) => currentVersion(prompt).title));
+
 /** Copies an old version to the end of the history. */
 export function restoreVersion(
   library: Library,
@@ -125,7 +138,8 @@ export function filterLibrary(library: Library, filter: Filter): Prompt[] {
       ({ prompt, current }) =>
         (filter.category === null || current.category === filter.category) &&
         (!filter.favoritesOnly || prompt.favorite) &&
-        (!wanted || fold(current.title + "\n" + current.text).includes(wanted)),
+        (!wanted ||
+          fold([current.title, current.category, current.text].join("\n")).includes(wanted)),
     )
     .sort(
       (first, second) =>

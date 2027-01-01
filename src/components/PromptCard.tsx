@@ -1,5 +1,5 @@
 import { currentVersion, type Prompt } from "../core/model";
-import { parseTemplate, variableNames } from "../core/variables";
+import { countVariables } from "../core/variables";
 import { useLocale } from "../i18n/context";
 import { count, format } from "../i18n/format";
 import type { Studio } from "../ui/useStudio";
@@ -14,8 +14,9 @@ interface Props {
 export function PromptCard({ prompt, studio, selected, select }: Props) {
   const { t, language } = useLocale();
   const { id, favorite, versions } = prompt;
-  const { title, category, text } = currentVersion(prompt);
-  const variables = variableNames(parseTemplate(text)).length;
+  const current = currentVersion(prompt);
+  const { title, category } = current;
+  const variables = countVariables(current);
   return (
     <li className="card" data-testid="card" data-open={studio.opened?.id === id}>
       <button

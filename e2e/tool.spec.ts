@@ -190,3 +190,32 @@ test("shows a hostile file as text and refuses a broken one", async ({ page }) =
   await expect(page.getByTestId("import-problem")).toContainText("JSON valide");
   await expect(page.getByTestId("card")).toHaveCount(1);
 });
+
+test("default values, reset and duplication", async ({ page }) => {
+  await openApp(page);
+  await createPrompt(page, "Mail", "Ton {{ton=cordial}} pour {{client}}");
+  await page.getByTestId("view-use").click();
+  await expect(page.getByTestId("missing")).toHaveText("1 variable vide\u00a0: client");
+  await page.getByRole("textbox", { name: "client" }).fill("Ada");
+  await expect(page.getByTestId("final")).toHaveText("Ton cordial pour Ada");
+  await page.getByRole("textbox", { name: "ton", exact: true }).fill("");
+  await expect(page.getByTestId("final")).toHaveText("Ton {{ton}} pour Ada");
+  await page.getByTestId("reset-values").click();
+  await expect(page.getByTestId("final")).toHaveText("Ton cordial pour {{client}}");
+  await expect(page.getByRole("textbox", { name: "ton", exact: true })).toBeFocused();
+  await page.getByTestId("view-edit").click();
+  await page.getByTestId("duplicate").click();
+  await expect(page.getByTestId("edit-title")).toHaveValue("Mail (2)");
+  await expect(page.getByTestId("card")).toHaveCount(1);
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("card")).toHaveCount(2);
+  await accessible(page);
+  await fits(page);
+});
+
+test("search also looks at categories", async ({ page }) => {
+  await openApp(page);
+  await page.getByTestId("examples").click();
+  await page.getByTestId("search").fill("reunion");
+  await expect(card(page, "Compte rendu")).toHaveCount(1);
+});

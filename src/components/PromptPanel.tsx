@@ -82,8 +82,8 @@ export function PromptPanel({ studio }: { studio: Studio }) {
         <Fill
           text={content.text}
           isDraft={draft !== undefined}
-          values={values.get(id) ?? new Map()}
-          setValues={(next) => {
+          typed={values.get(id) ?? new Map()}
+          setTyped={(next) => {
             setValues(new Map(values).set(id, next));
           }}
         />

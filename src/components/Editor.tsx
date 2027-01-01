@@ -58,7 +58,7 @@ function Fields({ studio, id, content, invalid }: Props & { invalid: string | nu
   );
 }
 
-function Actions({ studio, id, prompt, save }: Props & { save: () => void }) {
+function Actions({ studio, id, prompt, content, save }: Props & { save: () => void }) {
   const { t } = useLocale();
   const dirty = studio.drafts.has(id);
   return (
@@ -80,6 +80,16 @@ function Actions({ studio, id, prompt, save }: Props & { save: () => void }) {
       >
         {t.edit.discard}
       </button>
+      {prompt && (
+        <button
+          data-testid="duplicate"
+          onClick={() => {
+            studio.duplicate(content);
+          }}
+        >
+          {t.edit.duplicate}
+        </button>
+      )}
       {prompt && (
         <button
           data-testid="remove"

@@ -6,6 +6,7 @@ import {
   parseTemplate,
   type Part,
   variableNames,
+  withPresets,
 } from "../core/variables";
 import { useLocale } from "../i18n/context";
 import { count, format } from "../i18n/format";
@@ -16,15 +17,17 @@ export type Values = ReadonlyMap<string, string>;
 interface Props {
   text: string;
   isDraft: boolean;
-  values: Values;
-  setValues: (values: Values) => void;
+  /** What was typed: a default value is not part of it. */
+  typed: Values;
+  setTyped: (values: Values) => void;
 }
 
 function VariableForm({
   names,
   values,
-  setValues,
-}: { names: string[] } & Omit<Props, "text" | "isDraft">) {
+  typed,
+  setTyped,
+}: { names: string[]; values: Values } & Pick<Props, "typed" | "setTyped">) {
   const { t } = useLocale();
   if (!names.length) return <p data-testid="no-variable">{t.use.none}</p>;
   return (
@@ -38,12 +41,24 @@ function VariableForm({
               rows={1}
               value={values.get(name) ?? ""}
               onChange={(event) => {
-                setValues(new Map(values).set(name, event.target.value));
+                setTyped(new Map(typed).set(name, event.target.value));
               }}
             />
           </label>
         ))}
       </div>
+      {typed.size > 0 && (
+        <button
+          data-testid="reset-values"
+          onClick={(event) => {
+            setTyped(new Map());
+            // This button goes away: keep the keyboard in the form.
+            event.currentTarget.closest("fieldset")?.querySelector("textarea")?.focus();
+          }}
+        >
+          {t.use.reset}
+        </button>
+      )}
     </fieldset>
   );
 }
@@ -115,10 +130,11 @@ function FinalText({ parts, values }: { parts: Part[]; values: Values }) {
   );
 }
 
-export function Fill({ text, isDraft, values, setValues }: Props) {
+export function Fill({ text, isDraft, typed, setTyped }: Props) {
   const { t, language } = useLocale();
   const form = useRef<HTMLDivElement>(null);
   const parts = parseTemplate(text);
+  const values = withPresets(parts, typed);
   const names = variableNames(parts);
   const missing = missingVariables(parts, values);
   const ignored = ignoredBraces(parts);
@@ -131,7 +147,7 @@ export function Fill({ text, isDraft, values, setValues }: Props) {
   }
   return (
     <div ref={form} data-testid="fill">
-      <VariableForm names={names} values={values} setValues={setValues} />
+      <VariableForm names={names} values={values} typed={typed} setTyped={setTyped} />
       <h3>{t.use.result}</h3>
       {isDraft && <p className="unsaved">{t.use.fromDraft}</p>}
       {missing.length > 0 && (

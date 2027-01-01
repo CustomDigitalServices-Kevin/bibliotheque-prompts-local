@@ -1,4 +1,4 @@
-import { findPrompt, saveDraft } from "../core/library";
+import { findPrompt, freeTitle, saveDraft, titlesOf } from "../core/library";
 import { type Content, currentVersion, sameContent } from "../core/model";
 import { checkContent } from "../core/validate";
 import type { Messages } from "../i18n/messages";
@@ -56,5 +56,13 @@ export function draftActions(state: StudioState, t: Messages) {
     });
   }
 
-  return { edit, save, discard };
+  /** Opens what is on screen as a new prompt, unsaved until the user says so. */
+  function duplicate(content: Content) {
+    const id = crypto.randomUUID();
+    const title = freeTitle(content.title.trim(), titlesOf(library));
+    putDraft({ id, base: null, content: { ...content, title } });
+    state.open(id, "edit", true);
+  }
+
+  return { edit, save, discard, duplicate };
 }

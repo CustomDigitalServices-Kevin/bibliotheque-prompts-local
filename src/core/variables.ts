@@ -1,5 +1,5 @@
 /**
- * `{{name}}` is a variable, `{{!anything}}` writes `{{anything}}` as is.
+ * `{{name}}` is a variable, `{{name=value}}` one with a default value, `{{!anything}}` writes `{{anything}}` as is.
  * Any other pair of braces is left untouched, so JSON and other template languages survive.
  */
 const BRACES = /\{\{([^{}\n]*)\}\}/g;
@@ -9,12 +9,19 @@ export const MAX_VARIABLE_NAME = 60;
 export type Part =
   | { kind: "text"; text: string }
   | { kind: "ignored"; text: string }
-  | { kind: "variable"; name: string };
+  | { kind: "variable"; name: string; preset: string };
 
 function variableName(content: string): string | null {
   // Word processors turn a straight apostrophe into a curly one: both name the same variable.
   const name = content.trim().replace(/\s+/g, " ").replaceAll("\u2019", "'").normalize("NFC");
   return name.length <= MAX_VARIABLE_NAME && NAME.test(name) ? name : null;
+}
+
+/** `{{a == b}}` belongs to other template languages. */
+function splitPreset(content: string): { name: string; preset: string } {
+  const equal = content.indexOf("=");
+  if (equal < 0 || content[equal + 1] === "=") return { name: content, preset: "" };
+  return { name: content.slice(0, equal), preset: content.slice(equal + 1).trim() };
 }
 
 export function parseTemplate(template: string): Part[] {
@@ -26,11 +33,12 @@ export function parseTemplate(template: string): Part[] {
     }
     position = match.index + match[0].length;
     const content = match[1] ?? "";
-    const name = variableName(content);
+    const { name: written, preset } = splitPreset(content);
+    const name = variableName(written);
     if (content.startsWith("!")) {
       parts.push({ kind: "text", text: "{{" + content.slice(1) + "}}" });
     } else if (name === null) parts.push({ kind: "ignored", text: match[0] });
-    else parts.push({ kind: "variable", name });
+    else parts.push({ kind: "variable", name, preset });
   }
   if (position < template.length) parts.push({ kind: "text", text: template.slice(position) });
   return parts;
@@ -39,6 +47,33 @@ export function parseTemplate(template: string): Part[] {
 /** Each name once, in order of appearance. */
 export function variableNames(parts: readonly Part[]): string[] {
   return [...new Set(parts.flatMap((part) => (part.kind === "variable" ? [part.name] : [])))];
+}
+
+/** The default values, replaced by what was typed. An erased field stays empty. */
+export function withPresets(
+  parts: readonly Part[],
+  typed: ReadonlyMap<string, string>,
+): ReadonlyMap<string, string> {
+  const values = new Map<string, string>();
+  for (const part of parts) {
+    // The first default of a name wins.
+    if (part.kind === "variable" && part.preset && !values.has(part.name)) {
+      values.set(part.name, part.preset);
+    }
+  }
+  for (const [name, value] of typed) values.set(name, value);
+  return values;
+}
+
+const counts = new WeakMap<object, number>();
+
+/** Remembered per version: a full library holds millions of characters. */
+export function countVariables(version: { text: string }): number {
+  const known = counts.get(version);
+  if (known !== undefined) return known;
+  const counted = variableNames(parseTemplate(version.text)).length;
+  counts.set(version, counted);
+  return counted;
 }
 
 /** Braces that look like a variable but hold no valid name. */

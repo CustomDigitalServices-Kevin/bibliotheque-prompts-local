@@ -35,6 +35,7 @@ export const en: Dictionary<typeof fr> = {
   use: {
     variables: "Variables",
     none: "This prompt has no variable. For example, add {{topic}} to its text.",
+    reset: "Clear what I typed",
     result: "Final text",
     copy: "Copy the final text",
     missing: { one: "{n} empty variable: ", other: "{n} empty variables: " },
@@ -49,11 +50,12 @@ export const en: Dictionary<typeof fr> = {
     category: "Category (optional)",
     text: "Prompt text",
     syntax:
-      "Write {{topic}} to create a variable. A name holds letters, digits, spaces, _ - . or an apostrophe, up to 60 characters.",
+      "Write {{topic}} to create a variable, or {{tone=friendly}} to give it a default value. A name holds letters, digits, spaces, _ - . or an apostrophe, up to 60 characters.",
     literal: "To keep braces as they are, add an exclamation mark: {{!topic}} gives {{topic}}.",
     length: "{n} of {max} characters",
     save: "Save a version",
     discard: "Discard changes",
+    duplicate: "Duplicate",
     remove: "Delete this prompt",
     saved: "Up to date",
     problems: {

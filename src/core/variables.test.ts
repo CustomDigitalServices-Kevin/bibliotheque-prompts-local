@@ -5,6 +5,7 @@ import {
   missingVariables,
   parseTemplate,
   variableNames,
+  withPresets,
 } from "./variables";
 
 const names = (text: string) => variableNames(parseTemplate(text));
@@ -42,6 +43,27 @@ test("FICHE: a missing variable is reported and keeps its marker", () => {
     { text: " à ", state: "text" },
     { text: "{{lieu}}", state: "missing" },
   ]);
+});
+
+test("a default value fills the variable until something is typed", () => {
+  const parts = parseTemplate(
+    "{{ton = cordial}} {{ton=autre}} {{sujet}} {{ton}} {{url=a=b}} {{x=}}",
+  );
+  expect(variableNames(parts)).toEqual(["ton", "sujet", "url", "x"]);
+  const text = (typed: [string, string][]) =>
+    fillTemplate(parts, withPresets(parts, new Map(typed)))
+      .map((part) => part.text)
+      .join("");
+  expect(text([])).toBe("cordial cordial {{sujet}} cordial a=b {{x}}");
+  expect(text([["ton", "sec"]])).toBe("sec sec {{sujet}} sec a=b {{x}}");
+  // An erased field is empty, not back to its default.
+  expect(text([["ton", ""]])).toBe("{{ton}} {{ton}} {{sujet}} {{ton}} a=b {{x}}");
+  expect(missingVariables(parts, withPresets(parts, new Map()))).toEqual(["sujet", "x"]);
+});
+
+test("comparisons of other template languages are not defaults", () => {
+  expect(names("{{a == b}} {{#if a=b}} {{=x}} {{!ton=sec}}")).toEqual([]);
+  expect(fill("{{a == b}} {{!ton=sec}}")).toBe("{{a == b}} {{ton=sec}}");
 });
 
 test("writes literal braces with an exclamation mark", () => {
