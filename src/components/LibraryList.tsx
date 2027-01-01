@@ -125,6 +125,8 @@ export function LibraryList(props: Props) {
   const { library } = studio;
   const { filter, update } = useFilter(library);
   const shown = filterLibrary(library, filter);
+  const open = studio.opened && findPrompt(library, studio.opened.id);
+  const hidden = open && !shown.includes(open);
   return (
     <section aria-labelledby="library" className="library">
       <h2 id="library" tabIndex={-1}>
@@ -138,6 +140,7 @@ export function LibraryList(props: Props) {
           <Filters library={library} filter={filter} update={update} />
           <p role="status" data-testid="shown">
             {shown.length ? count(language, t.shown, shown.length) : t.noMatch}
+            {hidden && " " + t.hiddenOpen}
           </p>
           <Results {...props} shown={shown} />
         </>

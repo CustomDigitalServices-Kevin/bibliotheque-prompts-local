@@ -4,6 +4,7 @@ import {
   done,
   dropOldestVersions,
   findPrompt,
+  putBack,
   removePrompt,
   restoreVersion,
   setFavorite,
@@ -27,12 +28,14 @@ function removal(state: StudioState, t: Messages) {
     if (!removed) return;
     state.dropDraft(id);
     state.setOpened(null);
-    state.setNotice({
+    state.offerUndo({
       text: format(t.notices.removed, { title: currentVersion(latest).title }),
+      takesFocus: true,
       undo: () => {
-        if (!state.run(id, (current) => addMissing(current, [latest]))) return;
-        if (draft) state.putDraft(draft);
+        if (!state.run(id, (current) => putBack(current, latest))) return false;
+        if (draft) state.returnDraft(draft);
         state.open(id, "use");
+        return true;
       },
     });
   };
@@ -43,8 +46,13 @@ export function libraryActions(state: StudioState, t: Messages, language: Langua
     remove: removal(state, t),
     restore: (id: string, version: Version) => {
       const savedAt = new Date().toISOString();
-      const restored = state.run(id, (current) => restoreVersion(current, id, version, savedAt));
-      if (restored) state.setNotice({ text: t.notices.restored });
+      let added = false as boolean;
+      const restored = state.run(id, (current) => {
+        const outcome = restoreVersion(current, id, version, savedAt);
+        added = outcome.ok && outcome.library !== current;
+        return outcome;
+      });
+      if (restored) state.setNotice({ text: added ? t.notices.restored : t.notices.unchanged });
     },
     dropOldest: (id: string) => {
       const dropped = state.run(id, (current) => done(dropOldestVersions(current, id, 10)));

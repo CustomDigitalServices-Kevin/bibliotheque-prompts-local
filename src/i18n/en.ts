@@ -14,6 +14,7 @@ export const en: Dictionary<typeof fr> = {
   library: "My prompts",
   empty: "Your library is empty. Create a prompt, load the examples or import a file.",
   noMatch: "No prompt matches these filters.",
+  hiddenOpen: "The open prompt is hidden by these filters.",
   newPrompt: "New prompt",
   loadExamples: "Load 8 examples",
   search: "Search",
@@ -43,6 +44,7 @@ export const en: Dictionary<typeof fr> = {
     copyAnyway: "Copy anyway",
     complete: "Fill in",
     ignored: "These braces are not variables and stay as they are: {list}.",
+    competing: "Several default values for: {list}. Only the first one of each variable is used.",
     fromDraft: "This text contains unsaved changes.",
   },
   edit: {
@@ -50,7 +52,7 @@ export const en: Dictionary<typeof fr> = {
     category: "Category (optional)",
     text: "Prompt text",
     syntax:
-      "Write {{topic}} to create a variable, or {{tone=friendly}} to give it a default value. A name holds letters, digits, spaces, _ - . or an apostrophe, up to 60 characters.",
+      "Write {{topic}} to create a variable, or {{tone:=friendly}} to give it a default value, on one line and without braces. A name starts with a letter, a digit or _, then also accepts spaces, - . and the apostrophe, up to 60 characters.",
     literal: "To keep braces as they are, add an exclamation mark: {{!topic}} gives {{topic}}.",
     length: "{n} of {max} characters",
     save: "Save a version",
@@ -70,7 +72,8 @@ export const en: Dictionary<typeof fr> = {
     gone: "This prompt was deleted in another tab.",
     versions:
       "This prompt has reached 50 versions. Export it if you want to keep everything, then delete the oldest ones and try again.",
-    prompts: "The library is limited to 500 prompts. Delete or export some first.",
+    prompts:
+      "The library is limited to 500 prompts. Delete some first, after exporting them if you want to keep them.",
   },
   keepMine: "Save my version",
   takeOther: "Show the other version",
@@ -127,7 +130,7 @@ export const en: Dictionary<typeof fr> = {
   exportButton: { one: "Export {n} prompt", other: "Export {n} prompts" },
   fileName: "prompt-library",
   importTitle: "Import",
-  importFile: "JSON file exported by this tool, 12 MiB at most",
+  importFile: "JSON file exported by this tool, 20 MiB at most",
   importPreview: "Check before importing",
   importStatus: {
     new: "New",
@@ -135,16 +138,23 @@ export const en: Dictionary<typeof fr> = {
     present: "Already present, different content",
   },
   importChoice: "What should happen to this prompt?",
-  importChoices: { skip: "Skip", both: "Keep both", replace: "Replace" },
+  importChoices: { add: "Add", skip: "Skip", both: "Keep both", replace: "Replace" },
   importAll: "For all prompts already present",
   importReplaceHint: "Replace adds the versions from the file after your own history.",
   importFull: "Replace is not offered: both histories together exceed 50 versions.",
   importSummary: "{added} to add, {replaced} to replace, {skipped} unchanged",
   importButton: "Import",
   importCancel: "Cancel the import",
-  importChanged: "Your library changed in the meantime. Check the updated list.",
+  importProblems: {
+    changed: "Your library changed in the meantime. Check the updated list.",
+    prompts:
+      "Nothing was imported: the library is limited to 500 prompts. Skip some prompts of the file or delete some of yours.",
+    size: "Nothing was imported: the library would exceed 4 million characters. Skip some prompts of the file or delete some of yours.",
+    write:
+      "Nothing was imported: the browser refuses to save, the space for this site is full or blocked. Skip some prompts of the file or free up some space.",
+  },
   fileProblems: {
-    size: "This file is larger than 12 MiB.",
+    size: "This file is larger than 20 MiB.",
     encoding: "This file is not UTF-8 text. Choose a JSON export from this tool.",
     json: "This file is not valid JSON. It may be incomplete.",
     format: "This JSON is not a library exported by this tool.",

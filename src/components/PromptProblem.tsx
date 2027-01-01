@@ -1,4 +1,5 @@
 import { useLocale } from "../i18n/context";
+import { focusContent } from "../ui/focus";
 import type { Studio } from "../ui/useStudio";
 import { ConfirmButton } from "./ConfirmButton";
 
@@ -16,6 +17,7 @@ export function PromptProblem({ studio, id }: { studio: Studio; id: string }) {
               <button
                 data-testid="keep-mine"
                 onClick={() => {
+                  focusContent();
                   studio.save(id, true);
                 }}
               >
@@ -26,6 +28,7 @@ export function PromptProblem({ studio, id }: { studio: Studio; id: string }) {
               <button
                 data-testid="take-other"
                 onClick={() => {
+                  focusContent();
                   studio.discard(id);
                 }}
               >

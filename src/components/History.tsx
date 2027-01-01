@@ -49,7 +49,7 @@ export function History({ studio, prompt }: { studio: Studio; prompt: Prompt | u
   if (!prompt) return <p>{t.history.never}</p>;
   const rows = prompt.versions.map((version, index) => ({ version, index })).reverse();
   return (
-    <div data-testid="history">
+    <div className="history" data-testid="history">
       <p>
         <strong data-testid="version-count">
           {count(language, t.versions, prompt.versions.length)}.

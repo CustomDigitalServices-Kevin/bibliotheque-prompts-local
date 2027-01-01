@@ -7,11 +7,11 @@ import type { StudioState } from "./studioState";
 const blank: Content = { title: "", category: "", text: "" };
 
 export function draftActions(state: StudioState, t: Messages) {
-  const { library, drafts, putDraft, dropDraft } = state;
+  const { library, drafts, putDraft, returnDraft, dropDraft } = state;
 
   function edit(id: string, part: Partial<Content>) {
     // Undoing an earlier discard would now replace what is being typed.
-    state.setNotice((current) => (current?.discarded === id ? null : current));
+    state.dropOffers((offer) => offer.discarded === id);
     const prompt = findPrompt(library, id);
     const draft = drafts.get(id);
     const base = draft ? draft.base : prompt ? currentVersion(prompt) : null;
@@ -45,13 +45,15 @@ export function draftActions(state: StudioState, t: Messages) {
     if (!draft) return;
     dropDraft(id);
     state.setProblem(null);
-    state.setNotice({
+    state.setNotice(null);
+    state.dropOffers((offer) => offer.discarded === id);
+    state.offerUndo({
       text: t.notices.discarded,
       discarded: id,
       undo: () => {
-        putDraft(draft);
+        returnDraft(draft);
         state.setOpened({ id, isNew: draft.base === null });
-        state.setNotice(null);
+        return true;
       },
     });
   }
@@ -59,7 +61,8 @@ export function draftActions(state: StudioState, t: Messages) {
   /** Opens what is on screen as a new prompt, unsaved until the user says so. */
   function duplicate(content: Content) {
     const id = crypto.randomUUID();
-    const title = freeTitle(content.title.trim(), titlesOf(library));
+    const waiting = [...drafts.values()].map((draft) => draft.content.title.trim());
+    const title = freeTitle(content.title.trim(), new Set([...titlesOf(library), ...waiting]));
     putDraft({ id, base: null, content: { ...content, title } });
     state.open(id, "edit", true);
   }

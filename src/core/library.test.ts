@@ -6,6 +6,7 @@ import {
   done,
   dropOldestVersions,
   filterLibrary,
+  putBack,
   removePrompt,
   restoreVersion,
   saveDraft,
@@ -105,4 +106,17 @@ test("filters by text without accents, category and favorite", () => {
 
 test("the current version is the last one", () => {
   expect(currentVersion(library[0] as Prompt)).toBe(v2);
+});
+
+test("restoring what is already current adds nothing", () => {
+  const result = restoreVersion(library, "a", v2, NOW);
+  expect(result.ok && result.library).toBe(library);
+});
+
+test("undoing a deletion joins the history of a prompt saved again meanwhile", () => {
+  const again = version("encore", 4);
+  const restored = putBack([prompt("a", again)], { ...prompt("a", v1, v2), favorite: true });
+  expect(restored).toEqual(done([{ ...prompt("a", v1, v2, again), favorite: true }]));
+  expect(putBack([prompt("full", again)], full())).toEqual({ ok: false, problem: "versions" });
+  expect(putBack([], prompt("a", v1))).toEqual(done([prompt("a", v1)]));
 });

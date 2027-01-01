@@ -15,7 +15,12 @@ export function ImportItemCard({ item, choice, change }: Props) {
   const { t, language } = useLocale();
   const { prompt, status, replaceable } = item;
   const { title, category, text } = currentVersion(prompt);
-  const offered: ImportChoice[] = replaceable ? ["skip", "both", "replace"] : ["skip", "both"];
+  const offered: ImportChoice[] =
+    status === "new"
+      ? ["add", "skip"]
+      : replaceable
+        ? ["skip", "both", "replace"]
+        : ["skip", "both"];
   return (
     <li className="version" data-testid="import-item">
       <p className="version-title">
@@ -25,7 +30,7 @@ export function ImportItemCard({ item, choice, change }: Props) {
         </span>
       </p>
       <span className="badge">{t.importStatus[status]}</span>
-      {status === "present" && (
+      {status !== "same" && (
         <div className="decision">
           <Choice
             label={t.importChoice}
@@ -34,7 +39,7 @@ export function ImportItemCard({ item, choice, change }: Props) {
             testId="choice"
             change={change}
           />
-          {!replaceable && <p>{t.importFull}</p>}
+          {status === "present" && !replaceable && <p>{t.importFull}</p>}
         </div>
       )}
       <details>

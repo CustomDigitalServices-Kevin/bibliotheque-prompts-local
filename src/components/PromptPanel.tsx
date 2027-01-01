@@ -75,9 +75,10 @@ export function PromptPanel({ studio }: { studio: Studio }) {
   }
   const content = draft?.content ?? (prompt ? currentVersion(prompt) : blank);
   const state = draft ? "draft" : prompt ? "saved" : "never";
+  // Two siblings with the same key would leave the previous header on screen.
   return (
     <section className="panel" aria-labelledby="prompt" data-testid="panel">
-      <PanelHeader key={id} studio={studio} title={content.title} state={state} />
+      <PanelHeader key={"header-" + id} studio={studio} title={content.title} state={state} />
       {view === "use" && (
         <Fill
           text={content.text}
@@ -89,7 +90,7 @@ export function PromptPanel({ studio }: { studio: Studio }) {
         />
       )}
       {view === "edit" && (
-        <Editor key={id} studio={studio} id={id} prompt={prompt} content={content} />
+        <Editor key={"editor-" + id} studio={studio} id={id} prompt={prompt} content={content} />
       )}
       {view === "history" && <History studio={studio} prompt={prompt} />}
     </section>

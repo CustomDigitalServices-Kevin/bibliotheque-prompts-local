@@ -243,3 +243,28 @@ summary {
   field-sizing: content;
   max-height: 20rem;
 }
+/* Fifty versions make a long list: a refusal stays in view wherever it was caused. */
+.history > [role="alert"] {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 2;
+}
+/* Messages stay small, and whatever they cover can be scrolled clear of them. */
+.toasts {
+  gap: 0.4rem;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.toast p,
+.toast .actions {
+  margin-block: 0.25rem;
+}
+.toast p {
+  flex-basis: 9rem;
+}
+html:has(.toast) {
+  scroll-padding-bottom: 42vh;
+}
+html:has(.toast) body {
+  padding-bottom: 42vh;
+}

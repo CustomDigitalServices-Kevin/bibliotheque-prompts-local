@@ -89,6 +89,7 @@ export function restoreVersion(
 ): Outcome<EditProblem> {
   const prompt = findPrompt(library, id);
   if (!prompt) return refused("gone");
+  if (sameContent(currentVersion(prompt), { title, category, text })) return done(library);
   return append(library, prompt, { savedAt, title, category, text });
 }
 
@@ -108,7 +109,21 @@ export function removePrompt(library: Library, id: string): Library {
   return library.filter((prompt) => prompt.id !== id);
 }
 
-/** Adds the prompts whose id is absent: used for the examples and to undo a deletion. */
+/** Undoes a deletion. A prompt saved again in the meantime keeps its text and gets its history back. */
+export function putBack(library: Library, removed: Prompt): Outcome<"prompts" | "versions"> {
+  const prompt = findPrompt(library, removed.id);
+  if (!prompt) return addMissing(library, [removed]);
+  const known = (version: Version) => prompt.versions.some((item) => sameVersion(item, version));
+  const [first, ...rest] = [
+    ...removed.versions.filter((version) => !known(version)),
+    ...prompt.versions,
+  ];
+  if (!first || rest.length >= LIMITS.versions) return refused("versions");
+  const favorite = prompt.favorite || removed.favorite;
+  return done(replacePrompt(library, { ...prompt, favorite, versions: [first, ...rest] }));
+}
+
+/** Adds the prompts whose id is absent. */
 export function addMissing(library: Library, prompts: readonly Prompt[]): Outcome<"prompts"> {
   const added = prompts.filter(({ id }) => !findPrompt(library, id));
   if (library.length + added.length > LIMITS.prompts) return refused("prompts");

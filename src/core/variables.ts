@@ -1,5 +1,5 @@
 /**
- * `{{name}}` is a variable, `{{name=value}}` one with a default value, `{{!anything}}` writes `{{anything}}` as is.
+ * `{{name}}` is a variable, `{{name:=value}}` one with a default value, `{{!other}}` writes `{{other}}`.
  * Any other pair of braces is left untouched, so JSON and other template languages survive.
  */
 const BRACES = /\{\{([^{}\n]*)\}\}/g;
@@ -9,7 +9,7 @@ export const MAX_VARIABLE_NAME = 60;
 export type Part =
   | { kind: "text"; text: string }
   | { kind: "ignored"; text: string }
-  | { kind: "variable"; name: string; preset: string };
+  | { kind: "variable"; name: string; preset: string; raw: string };
 
 function variableName(content: string): string | null {
   // Word processors turn a straight apostrophe into a curly one: both name the same variable.
@@ -17,12 +17,15 @@ function variableName(content: string): string | null {
   return name.length <= MAX_VARIABLE_NAME && NAME.test(name) ? name : null;
 }
 
-/** `{{a == b}}` belongs to other template languages. */
+/** A plain `=` belongs to other template languages: `{{a = b}}`, `{{t 'key' count=3}}`, `e^{{x=1}}`. */
 function splitPreset(content: string): { name: string; preset: string } {
-  const equal = content.indexOf("=");
-  if (equal < 0 || content[equal + 1] === "=") return { name: content, preset: "" };
-  return { name: content.slice(0, equal), preset: content.slice(equal + 1).trim() };
+  const equal = content.indexOf(":=");
+  if (equal < 0) return { name: content, preset: "" };
+  return { name: content.slice(0, equal), preset: content.slice(equal + 2).trim() };
 }
+
+/** `{{! note }}` and `{{!-- note --}}` are comments of other template languages. */
+const LITERAL = /^![^\s-]/;
 
 export function parseTemplate(template: string): Part[] {
   const parts: Part[] = [];
@@ -35,10 +38,10 @@ export function parseTemplate(template: string): Part[] {
     const content = match[1] ?? "";
     const { name: written, preset } = splitPreset(content);
     const name = variableName(written);
-    if (content.startsWith("!")) {
+    if (LITERAL.test(content)) {
       parts.push({ kind: "text", text: "{{" + content.slice(1) + "}}" });
     } else if (name === null) parts.push({ kind: "ignored", text: match[0] });
-    else parts.push({ kind: "variable", name, preset });
+    else parts.push({ kind: "variable", name, preset, raw: match[0] });
   }
   if (position < template.length) parts.push({ kind: "text", text: template.slice(position) });
   return parts;
@@ -63,6 +66,17 @@ export function withPresets(
   }
   for (const [name, value] of typed) values.set(name, value);
   return values;
+}
+
+/** Names written with several default values, of which only the first counts. */
+export function competingPresets(parts: readonly Part[]): string[] {
+  const first = withPresets(parts, new Map());
+  const names = parts.flatMap((part) =>
+    part.kind === "variable" && part.preset && part.preset !== first.get(part.name)
+      ? [part.name]
+      : [],
+  );
+  return [...new Set(names)];
 }
 
 const counts = new WeakMap<object, number>();
@@ -96,7 +110,7 @@ export function fillTemplate(
     const value = values.get(part.name) ?? "";
     return value.trim()
       ? { text: value, state: "filled" }
-      : { text: "{{" + part.name + "}}", state: "missing" };
+      : { text: part.preset ? "{{" + part.name + "}}" : part.raw, state: "missing" };
   });
 }
 

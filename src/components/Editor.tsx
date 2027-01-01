@@ -58,6 +58,7 @@ function Fields({ studio, id, content, invalid }: Props & { invalid: string | nu
   );
 }
 
+/** `aria-disabled` keeps the focus on a button that has just done its work. Its action then does nothing. */
 function Actions({ studio, id, prompt, content, save }: Props & { save: () => void }) {
   const { t } = useLocale();
   const dirty = studio.drafts.has(id);
@@ -66,14 +67,14 @@ function Actions({ studio, id, prompt, content, save }: Props & { save: () => vo
       <button
         className="primary"
         data-testid="save"
-        disabled={!dirty && prompt !== undefined}
+        aria-disabled={!dirty && prompt !== undefined}
         onClick={save}
       >
         {t.edit.save}
       </button>
       <button
         data-testid="discard"
-        disabled={!dirty}
+        aria-disabled={!dirty}
         onClick={() => {
           studio.discard(id);
         }}

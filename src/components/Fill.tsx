@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import {
+  competingPresets,
   fillTemplate,
   ignoredBraces,
   missingVariables,
@@ -138,6 +139,7 @@ export function Fill({ text, isDraft, typed, setTyped }: Props) {
   const names = variableNames(parts);
   const missing = missingVariables(parts, values);
   const ignored = ignoredBraces(parts);
+  const competing = competingPresets(parts);
   const final = fillTemplate(parts, values)
     .map((part) => part.text)
     .join("");
@@ -158,6 +160,9 @@ export function Fill({ text, isDraft, typed, setTyped }: Props) {
       )}
       {ignored.length > 0 && (
         <p data-testid="ignored">{format(t.use.ignored, { list: ignored.join(" ") })}</p>
+      )}
+      {competing.length > 0 && (
+        <p data-testid="competing">{format(t.use.competing, { list: competing.join(", ") })}</p>
       )}
       <FinalText parts={parts} values={values} />
       <CopyResult text={final} missing={missing} complete={complete} />

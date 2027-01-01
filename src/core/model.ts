@@ -4,10 +4,13 @@ export const LIMITS = {
   text: 20_000,
   versions: 50,
   prompts: 500,
-  /** Characters of the stored JSON. Browsers keep about 5 MiB for a whole site. */
+  /** Characters of the stored JSON. Browsers keep about 5 MiB for a whole origin. */
   library: 4_000_000,
-  /** A full library takes 3 bytes per character at worst, so every export can be imported. */
-  fileBytes: 12 * 1024 * 1024,
+  /**
+   * At worst 3 bytes per character for a full library, plus the one prompt that was refused:
+   * every file written by the tool can be read back.
+   */
+  fileBytes: 20 * 1024 * 1024,
 } as const;
 
 export interface Content {

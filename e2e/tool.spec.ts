@@ -193,7 +193,7 @@ test("shows a hostile file as text and refuses a broken one", async ({ page }) =
 
 test("default values, reset and duplication", async ({ page }) => {
   await openApp(page);
-  await createPrompt(page, "Mail", "Ton {{ton=cordial}} pour {{client}}");
+  await createPrompt(page, "Mail", "Ton {{ton:=cordial}} pour {{client}}");
   await page.getByTestId("view-use").click();
   await expect(page.getByTestId("missing")).toHaveText("1 variable vide\u00a0: client");
   await page.getByRole("textbox", { name: "client" }).fill("Ada");

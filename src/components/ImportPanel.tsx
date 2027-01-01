@@ -36,7 +36,7 @@ export function ImportPanel({ studio }: { studio: Studio }) {
   const [loaded, setLoaded] = useState<{ order: number; result: Loaded } | null>(null);
   const order = useRef(0);
   async function choose(file: File) {
-    studio.clearNotice();
+    studio.setNotice(null);
     const mine = (order.current += 1);
     const result = await load(file);
     // A later choice wins, even when an earlier file ends last.

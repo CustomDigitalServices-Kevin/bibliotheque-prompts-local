@@ -53,6 +53,8 @@ describe("a prompt already present", () => {
   test("replaced by an older state: that state becomes a new version", () => {
     const [merged] = importInto([local], [prompt("a", v1)], "replace");
     expect(merged?.versions).toEqual([v1, v2, { ...v1, savedAt: NOW }]);
+    // The same file again has nothing left to bring.
+    expect(planImport(merged ? [merged] : [], [prompt("a", v1)])[0]?.status).toBe("same");
   });
 
   test("kept twice: the copy gets its own identifier and title", () => {
@@ -86,6 +88,13 @@ test("asks for a new check when the library changed since the preview", () => {
   const plan = planImport([], [prompt("a", v1)]);
   const result = applyImport([prompt("a", v2)], plan, new Map(), context);
   expect(result).toEqual({ ok: false, problem: "changed" });
+});
+
+test("a new prompt can be skipped", () => {
+  const incoming = [prompt("a", v1), prompt("b", v2)];
+  const choices = new Map([["a", "skip" as const]]);
+  const result = applyImport([], planImport([], incoming), choices, context);
+  expect(result.ok && result.library).toEqual([incoming[1]]);
 });
 
 test("refuses an import that would exceed 500 prompts", () => {
@@ -140,7 +149,7 @@ describe("file problems", () => {
 });
 
 test("size and encoding are checked before the content", () => {
-  const large = readLibraryFile(new Uint8Array(12 * 1024 * 1024 + 1));
+  const large = readLibraryFile(new Uint8Array(LIMITS.fileBytes + 1));
   expect(large).toEqual({ ok: false, problem: { code: "size" } });
   const latin1 = readLibraryFile(new Uint8Array([0x22, 0xe9, 0x22]));
   expect(latin1).toEqual({ ok: false, problem: { code: "encoding" } });

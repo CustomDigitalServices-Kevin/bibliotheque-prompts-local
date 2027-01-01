@@ -7,10 +7,11 @@ l'assistant IA de votre choix. Outil gratuit sous [licence MIT](LICENSE).
 
 1. Créez un prompt ou chargez les 8 exemples. Classez-les par catégorie et marquez vos favoris.
 2. Écrivez `{{sujet}}` dans le texte pour créer une variable, puis remplissez le formulaire.
-   `{{ton=cordial}}` donne en plus une valeur par défaut.
+   `{{ton:=cordial}}` donne en plus une valeur par défaut.
 3. Copiez le texte final. Une variable vide demande votre accord et reste écrite entre accolades.
 
 Pour garder des accolades telles quelles, ajoutez un point d'exclamation : `{{!sujet}}` donne `{{sujet}}`.
+Les commentaires `{{! note }}` et `{{!-- note --}}` d'autres langages de modèles restent intacts.
 
 ### Versions et onglets
 
@@ -37,10 +38,10 @@ pas du tout, et les autres onglets sont prévenus.
 - 500 prompts, 50 versions par prompt, 20 000 caractères par texte, 4 millions de caractères en tout.
   À 50 versions, l'outil refuse l'enregistrement et propose de supprimer les plus anciennes.
 - Le plafond de 4 millions de caractères a été atteint dans Chromium, Firefox et WebKit sous Windows, pas dans
-  Safari lui-même. Si un navigateur refuse
-  plus tôt, l'outil le dit et propose le téléchargement.
+  Safari lui-même. Si un navigateur refuse plus tôt, l'outil le dit et propose le téléchargement.
 - La bibliothèque n'est pas synchronisée entre appareils : passez par l'export.
 - Safari peut effacer ces données après sept jours d'utilisation du navigateur sans interaction avec le site.
+- En navigation privée, la bibliothèque disparaît à la fermeture du dernier onglet privé.
 - Un prompt est reconnu à l'import par son identifiant, pas par son titre.
 - Deux onglets qui écrivent au même instant, à quelques millisecondes près, ne sont pas départagés.
 
@@ -58,10 +59,11 @@ assistant of your choice. Free, [MIT license](LICENSE).
 
 1. Create a prompt or load the 8 examples. Sort them by category and mark your favorites.
 2. Write `{{topic}}` in the text to create a variable, then fill in the form.
-   `{{tone=friendly}}` also gives it a default value.
+   `{{tone:=friendly}}` also gives it a default value.
 3. Copy the final text. An empty variable needs your approval and stays written between braces.
 
 To keep braces as they are, add an exclamation mark: `{{!topic}}` gives `{{topic}}`.
+The comments `{{! note }}` and `{{!-- note --}}` of other template languages stay intact.
 
 ### Versions and tabs
 
@@ -88,10 +90,10 @@ all, and other tabs are notified.
 - 500 prompts, 50 versions per prompt, 20,000 characters per text, 4 million characters in total. At 50
   versions, the tool refuses to save and offers to delete the oldest ones.
 - The 4 million character limit was reached in Chromium, Firefox and WebKit on Windows, not in Safari itself.
-  If a browser refuses earlier, the tool says
-  so and offers a download.
+  If a browser refuses earlier, the tool says so and offers a download.
 - The library is not synchronized between devices: use the export.
 - Safari may erase this data after seven days of browser use without interaction with the site.
+- In private browsing, the library disappears when the last private tab closes.
 - On import, a prompt is recognized by its identifier, not by its title.
 - Two tabs writing at the same instant, within a few milliseconds, are not arbitrated.
 

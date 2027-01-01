@@ -3,7 +3,7 @@ export const fr = {
   tagline:
     "Classez vos prompts, gardez leurs versions et remplissez leurs variables avant de copier.",
   privacy:
-    "Vos prompts et leurs versions sont mémorisés dans ce navigateur, avec la langue de l'interface. Rien n'est envoyé. Vider les données du site les efface, et Safari peut le faire après sept jours d'utilisation sans interaction avec ce site : exportez un fichier JSON pour les garder ailleurs. Les valeurs des variables ne sont pas mémorisées.",
+    "Vos prompts et leurs versions sont mémorisés dans ce navigateur, avec la langue de l'interface. Rien n'est envoyé. Vider les données du site les efface, et Safari peut le faire après sept jours d'utilisation sans interaction avec ce site : exportez un fichier JSON pour les garder ailleurs. Les valeurs des variables ne sont pas mémorisées.",
   marks: "Outil indépendant de Custom Digital Services.",
   close: "Fermer",
   undo: "Annuler",
@@ -13,6 +13,7 @@ export const fr = {
   empty:
     "Votre bibliothèque est vide. Créez un prompt, chargez les exemples ou importez un fichier.",
   noMatch: "Aucun prompt ne correspond à ces filtres.",
+  hiddenOpen: "Le prompt ouvert est masqué par ces filtres.",
   newPrompt: "Nouveau prompt",
   loadExamples: "Charger 8 exemples",
   search: "Rechercher",
@@ -20,7 +21,7 @@ export const fr = {
   allCategories: "Toutes",
   noCategory: "Sans catégorie",
   favoritesOnly: "Favoris seulement",
-  favorite: "Favori : {title}",
+  favorite: "Favori : {title}",
   shown: { one: "{n} prompt affiché", other: "{n} prompts affichés" },
   versions: { one: "{n} version", other: "{n} versions" },
   variables: { one: "{n} variable", other: "{n} variables" },
@@ -37,11 +38,13 @@ export const fr = {
     reset: "Effacer ce que j'ai saisi",
     result: "Texte final",
     copy: "Copier le texte final",
-    missing: { one: "{n} variable vide : ", other: "{n} variables vides : " },
+    missing: { one: "{n} variable vide : ", other: "{n} variables vides : " },
     keptMarkers: "Dans le texte copié, chaque variable vide reste écrite entre accolades.",
     copyAnyway: "Copier quand même",
     complete: "Compléter",
-    ignored: "Ces accolades ne sont pas des variables et restent telles quelles : {list}.",
+    ignored: "Ces accolades ne sont pas des variables et restent telles quelles : {list}.",
+    competing:
+      "Plusieurs valeurs par défaut pour : {list}. Seule la première de chaque variable est utilisée.",
     fromDraft: "Ce texte contient des modifications non enregistrées.",
   },
   edit: {
@@ -49,9 +52,9 @@ export const fr = {
     category: "Catégorie (facultatif)",
     text: "Texte du prompt",
     syntax:
-      "Écrivez {{sujet}} pour créer une variable, ou {{ton=cordial}} pour lui donner une valeur par défaut. Un nom contient des lettres, des chiffres, des espaces, _ - . ou une apostrophe, sur 60 caractères au plus.",
+      "Écrivez {{sujet}} pour créer une variable, ou {{ton:=cordial}} pour lui donner une valeur par défaut, sur une ligne et sans accolade. Un nom commence par une lettre, un chiffre ou _, puis accepte aussi les espaces, - . et l'apostrophe, sur 60 caractères au plus.",
     literal:
-      "Pour garder des accolades telles quelles, ajoutez un point d'exclamation : {{!sujet}} donne {{sujet}}.",
+      "Pour garder des accolades telles quelles, ajoutez un point d'exclamation : {{!sujet}} donne {{sujet}}.",
     length: "{n} sur {max} caractères",
     save: "Enregistrer une version",
     discard: "Abandonner les modifications",
@@ -71,13 +74,13 @@ export const fr = {
     versions:
       "Ce prompt a atteint 50 versions. Exportez-le si vous voulez tout garder, puis supprimez les plus anciennes et recommencez.",
     prompts:
-      "La bibliothèque est limitée à 500 prompts. Supprimez ou exportez des prompts d'abord.",
+      "La bibliothèque est limitée à 500 prompts. Supprimez-en d'abord, après les avoir exportés si vous voulez les garder.",
   },
   keepMine: "Enregistrer ma version",
   takeOther: "Afficher l'autre version",
   saveAgain: "L'enregistrer à nouveau",
   dropOldest: "Supprimer les 10 plus anciennes versions",
-  dropQuestion: "Ces 10 versions seront perdues. Continuer ?",
+  dropQuestion: "Ces 10 versions seront perdues. Continuer ?",
   history: {
     current: "Version actuelle",
     show: "Voir le texte",
@@ -88,19 +91,19 @@ export const fr = {
   },
   notices: {
     saved: "Version enregistrée.",
-    unchanged: "Le texte est identique à la version actuelle : aucune version ajoutée.",
+    unchanged: "Le texte est identique à la version actuelle : aucune version ajoutée.",
     restored: "Version restaurée. L'historique est intact.",
-    removed: "« {title} » est supprimé.",
+    removed: "« {title} » est supprimé.",
     discarded: "Modifications abandonnées.",
     dropped: "Les plus anciennes versions sont supprimées.",
     examples: { one: "{n} exemple ajouté.", other: "{n} exemples ajoutés." },
     noExamples: "Les exemples sont déjà dans votre bibliothèque.",
-    imported: "Import terminé. Ajoutés : {added}. Remplacés : {replaced}.",
+    imported: "Import terminé. Ajoutés : {added}. Remplacés : {replaced}.",
     repaired: "Le contenu illisible est effacé. La bibliothèque est de nouveau utilisable.",
   },
   storage: {
     memory:
-      "Ce navigateur interdit la mémorisation. Vous pouvez travailler, mais tout disparaîtra à la fermeture de l'onglet : exportez vos prompts avant.",
+      "Ce navigateur interdit la mémorisation. Vous pouvez travailler, mais tout disparaîtra à la fermeture de l'onglet : exportez vos prompts avant.",
     damagedAll:
       "La bibliothèque mémorisée est illisible. Rien n'a été effacé et rien ne sera écrit avant votre choix.",
     damagedSome: {
@@ -112,9 +115,9 @@ export const fr = {
       "La bibliothèque mémorisée vient d'une version plus récente de l'outil. Rien n'a été effacé et rien ne sera écrit. Rechargez la page.",
     downloadRaw: "Télécharger le contenu d'origine",
     repair: "Effacer ce qui est illisible",
-    repairQuestion: "Avez-vous téléchargé le contenu d'origine ? Il sera perdu.",
+    repairQuestion: "Avez-vous téléchargé le contenu d'origine ? Il sera perdu.",
     write:
-      "Le navigateur a refusé d'enregistrer : l'espace de ce site est plein ou bloqué. Votre bibliothèque mémorisée n'a pas changé. Téléchargez-la avec ce changement, puis libérez de la place.",
+      "Le navigateur a refusé d'enregistrer : l'espace de ce site est plein ou bloqué. Votre bibliothèque mémorisée n'a pas changé. Téléchargez-la avec ce changement, puis libérez de la place.",
     size: "La bibliothèque dépasserait 4 millions de caractères. Rien n'a changé. Téléchargez-la avec ce changement, puis supprimez des prompts.",
     damaged: "Réglez d'abord le contenu illisible signalé en haut de la page.",
     downloadChange: "Télécharger avec ce changement",
@@ -123,30 +126,37 @@ export const fr = {
   exportHint:
     "Cochez des prompts dans la liste. Le fichier JSON contient toutes leurs versions enregistrées.",
   exportDrafts: "Les modifications non enregistrées ne sont pas dans le fichier.",
-  selectForExport: "Exporter : {title}",
+  selectForExport: "Exporter : {title}",
   selectShown: "Cocher les prompts affichés",
   selectNone: "Tout décocher",
   exportButton: { one: "Exporter {n} prompt", other: "Exporter {n} prompts" },
   fileName: "bibliotheque-prompts",
   importTitle: "Importer",
-  importFile: "Fichier JSON exporté par cet outil, 12 Mio au plus",
+  importFile: "Fichier JSON exporté par cet outil, 20 Mio au plus",
   importPreview: "Vérifiez avant d'importer",
   importStatus: {
     new: "Nouveau",
     same: "Déjà présent et identique",
     present: "Déjà présent, contenu différent",
   },
-  importChoice: "Que faire de ce prompt ?",
-  importChoices: { skip: "Ignorer", both: "Garder les deux", replace: "Remplacer" },
+  importChoice: "Que faire de ce prompt ?",
+  importChoices: { add: "Ajouter", skip: "Ignorer", both: "Garder les deux", replace: "Remplacer" },
   importAll: "Pour tous les prompts déjà présents",
   importReplaceHint: "Remplacer ajoute les versions du fichier à la suite de votre historique.",
-  importFull: "Remplacer n'est pas proposé : les deux historiques réunis dépassent 50 versions.",
+  importFull: "Remplacer n'est pas proposé : les deux historiques réunis dépassent 50 versions.",
   importSummary: "{added} à ajouter, {replaced} à remplacer, {skipped} sans changement",
   importButton: "Importer",
   importCancel: "Annuler l'import",
-  importChanged: "Votre bibliothèque a changé entre-temps. Vérifiez la liste mise à jour.",
+  importProblems: {
+    changed: "Votre bibliothèque a changé entre-temps. Vérifiez la liste mise à jour.",
+    prompts:
+      "Rien n'a été importé : la bibliothèque est limitée à 500 prompts. Ignorez des prompts du fichier ou supprimez-en des vôtres.",
+    size: "Rien n'a été importé : la bibliothèque dépasserait 4 millions de caractères. Ignorez des prompts du fichier ou supprimez-en des vôtres.",
+    write:
+      "Rien n'a été importé : le navigateur refuse d'enregistrer, l'espace de ce site est plein ou bloqué. Ignorez des prompts du fichier ou libérez de la place.",
+  },
   fileProblems: {
-    size: "Ce fichier dépasse 12 Mio.",
+    size: "Ce fichier dépasse 20 Mio.",
     encoding: "Ce fichier n'est pas un texte UTF-8. Choisissez un export JSON de cet outil.",
     json: "Ce fichier n'est pas un JSON valide. Il est peut-être incomplet.",
     format: "Ce JSON n'est pas une bibliothèque exportée par cet outil.",
@@ -154,7 +164,7 @@ export const fr = {
       "Ce fichier vient d'une version plus récente de l'outil. Rechargez la page, puis réessayez.",
     empty: "Ce fichier ne contient aucun prompt.",
     count: "Ce fichier contient plus de 500 prompts.",
-    prompt: "Rien n'a été importé. Prompt n° {position} : {reason}",
+    prompt: "Rien n'a été importé. Prompt n° {position} : {reason}",
     read: "Le navigateur n'a pas pu lire ce fichier. Choisissez-le à nouveau.",
   },
   reasons: {
@@ -169,5 +179,5 @@ export const fr = {
     duplicate: "identifiant déjà utilisé dans le fichier.",
   },
   limits:
-    "Plafonds : 500 prompts, 50 versions par prompt, 20 000 caractères par texte, 4 millions de caractères en tout.",
+    "Plafonds : 500 prompts, 50 versions par prompt, 20 000 caractères par texte, 4 millions de caractères en tout.",
 };

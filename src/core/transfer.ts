@@ -4,6 +4,7 @@ import {
   type Library,
   LIMITS,
   type Prompt,
+  sameContent,
   sameVersion,
   type Version,
 } from "./model";
@@ -91,11 +92,12 @@ export function readLibraryFile(bytes: Uint8Array): FileReading {
   return { ok: true, prompts: opened.prompts };
 }
 
-export type ImportChoice = "both" | "replace" | "skip";
+/** `add` is for a new prompt, `both` and `replace` for one already present. */
+export type ImportChoice = "add" | "both" | "replace" | "skip";
 
 export interface ImportItem {
   prompt: Prompt;
-  /** `same`: the library already holds everything the file has for this prompt. */
+  /** `same`: same current content, and the library holds every version of the file. */
   status: "new" | "same" | "present";
   /** False when both histories together exceed the limit. */
   replaceable: boolean;
@@ -113,7 +115,7 @@ function mergeVersions(local: Prompt, incoming: Prompt, now: string): Prompt["ve
 
 function holdsAll(local: Prompt, incoming: Prompt): boolean {
   return (
-    sameVersion(currentVersion(local), currentVersion(incoming)) &&
+    sameContent(currentVersion(local), currentVersion(incoming)) &&
     incoming.versions.every((version) => local.versions.some((item) => sameVersion(item, version)))
   );
 }
@@ -163,9 +165,9 @@ export function applyImport(
   const result = new Map(library.map((prompt) => [prompt.id, prompt]));
   const titles = titlesOf(library);
   for (const { prompt, status, replaceable } of fresh) {
-    const choice = choices.get(prompt.id) ?? "skip";
+    const choice = choices.get(prompt.id) ?? (status === "new" ? "add" : "skip");
     const local = result.get(prompt.id);
-    if (status === "new") result.set(prompt.id, prompt);
+    if (status === "new" && choice !== "skip") result.set(prompt.id, prompt);
     else if (status === "present" && choice === "both") {
       const copy = asCopy(prompt, createId(), titles);
       titles.add(currentVersion(copy).title);

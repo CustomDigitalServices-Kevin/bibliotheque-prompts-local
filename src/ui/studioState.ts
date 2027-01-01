@@ -8,9 +8,17 @@ export type View = "use" | "edit" | "history";
 
 export interface Notice {
   text: string;
-  undo?: () => void;
+}
+
+/** Waits until it is used or closed: nothing else may take it away. */
+export interface UndoOffer {
+  text: string;
+  /** False when refused: the offer then stays. */
+  undo: () => boolean;
   /** Prompt whose discarded draft would come back. */
   discarded?: string;
+  /** The button that was used is gone: the keyboard moves to the offer. */
+  takesFocus?: true;
 }
 
 /** Unsaved edits stay here, one per prompt, so that opening another prompt loses nothing. */
@@ -19,10 +27,16 @@ function useDrafts() {
   function putDraft(draft: Draft) {
     setDrafts((current) => new Map(current).set(draft.id, draft));
   }
+  /** Never replaces what was typed since. */
+  function returnDraft(draft: Draft) {
+    setDrafts((current) =>
+      current.has(draft.id) ? current : new Map(current).set(draft.id, draft),
+    );
+  }
   function dropDraft(id: string) {
     setDrafts((current) => new Map([...current].filter(([key]) => key !== id)));
   }
-  return { drafts, putDraft, dropDraft };
+  return { drafts, putDraft, returnDraft, dropDraft };
 }
 
 function useCloseWarning(active: boolean) {
@@ -40,11 +54,14 @@ function useCloseWarning(active: boolean) {
 
 function useNotice() {
   const [notice, setNotice] = useState<Notice | null>(null);
-  /** A message that offers to undo stays until it is closed or replaced. */
-  function clearNotice() {
-    setNotice((current) => (current?.undo ? current : null));
+  const [offers, setOffers] = useState<readonly UndoOffer[]>([]);
+  function offerUndo(offer: UndoOffer) {
+    setOffers((current) => [...current, offer]);
   }
-  return { notice, setNotice, clearNotice };
+  function dropOffers(unwanted: (offer: UndoOffer) => boolean) {
+    setOffers((current) => current.filter((offer) => !unwanted(offer)));
+  }
+  return { notice, setNotice, offers, offerUndo, dropOffers };
 }
 
 export function useStudioState() {
@@ -52,7 +69,8 @@ export function useStudioState() {
   const drafting = useDrafts();
   const [opened, setOpened] = useState<{ id: string; isNew: boolean } | null>(null);
   const [view, setView] = useState<View>("use");
-  const { notice, setNotice, clearNotice } = useNotice();
+  const notices = useNotice();
+  const { setNotice } = notices;
   const [failure, setFailure] = useState<StoreProblem | null>(null);
   const [problem, setProblem] = useState<{ id: string; code: EditProblem } | null>(null);
   useCloseWarning(drafting.drafts.size > 0 || (!stored.persistent && stored.library.length > 0));
@@ -70,7 +88,7 @@ export function useStudioState() {
   }
 
   function open(id: string, next: View, isNew = false) {
-    clearNotice();
+    setNotice(null);
     setOpened({ id, isNew });
     setView(next);
     setProblem(null);
@@ -79,15 +97,13 @@ export function useStudioState() {
   return {
     ...stored,
     ...drafting,
+    ...notices,
     opened,
     view,
-    notice,
     failure,
     problem,
     setOpened,
     setView,
-    setNotice,
-    clearNotice,
     setFailure,
     setProblem,
     run,

@@ -16,7 +16,7 @@ interface Props {
 type Choices = ReadonlyMap<string, ImportChoice>;
 
 function chosen(item: ImportItem, choices: Choices): ImportChoice {
-  const choice = choices.get(item.prompt.id) ?? "skip";
+  const choice = choices.get(item.prompt.id) ?? (item.status === "new" ? "add" : "skip");
   return choice === "replace" && !item.replaceable ? "skip" : choice;
 }
 
@@ -24,7 +24,8 @@ function totals(plan: readonly ImportItem[], choices: Choices) {
   const present = plan.filter(({ status }) => status === "present");
   const both = present.filter((item) => chosen(item, choices) === "both").length;
   const replaced = present.filter((item) => chosen(item, choices) === "replace").length;
-  const added = plan.filter(({ status }) => status === "new").length + both;
+  const added =
+    plan.filter((item) => item.status === "new" && chosen(item, choices) === "add").length + both;
   return { added, replaced, skipped: plan.length - added - replaced };
 }
 
@@ -52,16 +53,20 @@ function ChoiceForAll({
       testId="choice-all"
       change={(value) => {
         if (value === "mixed") return;
-        setChoices(new Map(present.map(({ prompt }) => [prompt.id, value])));
+        setChoices(
+          new Map([...choices, ...present.map(({ prompt }) => [prompt.id, value] as const)]),
+        );
       }}
     />
   );
 }
 
+type ImportProblem = keyof ReturnType<typeof useLocale>["t"]["importProblems"];
+
 function useImport({ studio, prompts, close }: Props) {
   const { t } = useLocale();
   const [choices, setChoices] = useState<Choices>(new Map());
-  const [problem, setProblem] = useState<"changed" | "prompts" | null>(null);
+  const [problem, setProblem] = useState<ImportProblem | null>(null);
   const plan = useMemo(() => planImport(studio.library, prompts), [studio.library, prompts]);
   const total = totals(plan, choices);
   function apply() {
@@ -74,11 +79,7 @@ function useImport({ studio, prompts, close }: Props) {
       const { added, replaced } = total;
       studio.setNotice({ text: format(t.notices.imported, { added, replaced }) });
       close();
-    } else if (
-      "library" in result.problem ||
-      result.problem.code === "damaged" ||
-      result.problem.code === "newer"
-    ) {
+    } else if (result.problem.code === "damaged" || result.problem.code === "newer") {
       studio.setFailure(result.problem);
     } else setProblem(result.problem.code);
   }
@@ -112,7 +113,7 @@ export function ImportPreview(props: Props) {
         {format(t.importSummary, total)}
       </p>
       <p role="alert" className="field-error">
-        {problem && (problem === "changed" ? t.importChanged : t.problems.prompts)}
+        {problem && t.importProblems[problem]}
       </p>
       <div className="actions">
         <button

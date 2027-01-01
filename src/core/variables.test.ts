@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  competingPresets,
   fillTemplate,
   ignoredBraces,
   missingVariables,
@@ -47,28 +48,39 @@ test("FICHE: a missing variable is reported and keeps its marker", () => {
 
 test("a default value fills the variable until something is typed", () => {
   const parts = parseTemplate(
-    "{{ton = cordial}} {{ton=autre}} {{sujet}} {{ton}} {{url=a=b}} {{x=}}",
+    "{{ton := cordial}} {{ton:=autre}} {{sujet}} {{ton}} {{url:=a=b}} {{x:=}}",
   );
   expect(variableNames(parts)).toEqual(["ton", "sujet", "url", "x"]);
   const text = (typed: [string, string][]) =>
     fillTemplate(parts, withPresets(parts, new Map(typed)))
       .map((part) => part.text)
       .join("");
-  expect(text([])).toBe("cordial cordial {{sujet}} cordial a=b {{x}}");
-  expect(text([["ton", "sec"]])).toBe("sec sec {{sujet}} sec a=b {{x}}");
+  expect(text([])).toBe("cordial cordial {{sujet}} cordial a=b {{x:=}}");
+  expect(text([["ton", "sec"]])).toBe("sec sec {{sujet}} sec a=b {{x:=}}");
   // An erased field is empty, not back to its default.
-  expect(text([["ton", ""]])).toBe("{{ton}} {{ton}} {{sujet}} {{ton}} a=b {{x}}");
+  expect(text([["ton", ""]])).toBe("{{ton}} {{ton}} {{sujet}} {{ton}} a=b {{x:=}}");
   expect(missingVariables(parts, withPresets(parts, new Map()))).toEqual(["sujet", "x"]);
+  expect(competingPresets(parts)).toEqual(["ton"]);
 });
 
-test("comparisons of other template languages are not defaults", () => {
-  expect(names("{{a == b}} {{#if a=b}} {{=x}} {{!ton=sec}}")).toEqual([]);
-  expect(fill("{{a == b}} {{!ton=sec}}")).toBe("{{a == b}} {{ton=sec}}");
+test.each([
+  "{{a == b}} {{#if a=b}} {{=x}} {{a = b}}",
+  "<input {{input type=text}}> e^{{x=1}} {{t 'key' count=3}} {{item => item.name}}",
+  "{{! note }} {{!-- note --}} {{!}} {{ $x := 1 }}",
+])("leaves other template languages untouched and says so: %s", (text) => {
+  expect(names(text)).toEqual([]);
+  expect(fill(text)).toBe(text);
+  expect(ignoredBraces(parseTemplate(text)).length).toBeGreaterThan(0);
+});
+
+test("an empty variable stays exactly as it was written", () => {
+  const text = "{{ user.name }} {{l\u2019objet}}";
+  expect(fill(text)).toBe(text);
 });
 
 test("writes literal braces with an exclamation mark", () => {
   expect(names("{{!nom}}")).toEqual([]);
-  expect(fill("{{!nom}} {{!!nom}} {{!}}")).toBe("{{nom}} {{!nom}} {{}}");
+  expect(fill("{{!nom}} {{!!nom}} {{!ton:=sec}}")).toBe("{{nom}} {{!nom}} {{ton:=sec}}");
 });
 
 test("leaves other braces, JSON and Windows paths untouched", () => {
