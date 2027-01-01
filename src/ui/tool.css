@@ -235,3 +235,11 @@ summary {
     display: none;
   }
 }
+.variables + button {
+  margin-top: 0.75rem;
+}
+.variables textarea {
+  /* Grows with a pasted text where the browser supports it, resizable elsewhere. */
+  field-sizing: content;
+  max-height: 20rem;
+}
