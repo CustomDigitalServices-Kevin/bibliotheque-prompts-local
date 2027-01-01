@@ -109,8 +109,22 @@ export function removePrompt(library: Library, id: string): Library {
   return library.filter((prompt) => prompt.id !== id);
 }
 
-/** Undoes a deletion. A prompt saved again in the meantime keeps its text and gets its history back. */
-export function putBack(library: Library, removed: Prompt): Outcome<"prompts" | "versions"> {
+/** Renames the current version so that both prompts can be told apart. */
+export function asCopy(prompt: Prompt, id: string, titles: ReadonlySet<string>): Prompt {
+  const current = currentVersion(prompt);
+  const renamed = { ...current, title: freeTitle(current.title, titles) };
+  const [first, ...rest] = prompt.versions;
+  const versions = rest.length
+    ? ([first, ...rest.slice(0, -1), renamed] as const)
+    : ([renamed] as const);
+  return { ...prompt, id, versions };
+}
+
+/**
+ * Undoes a deletion. A prompt saved again in the meantime keeps its text and gets its history back.
+ * Beyond the limit of versions, the deleted prompt comes back as a copy instead.
+ */
+export function putBack(library: Library, removed: Prompt, copyId: string): Outcome<"prompts"> {
   const prompt = findPrompt(library, removed.id);
   if (!prompt) return addMissing(library, [removed]);
   const known = (version: Version) => prompt.versions.some((item) => sameVersion(item, version));
@@ -118,7 +132,9 @@ export function putBack(library: Library, removed: Prompt): Outcome<"prompts" | 
     ...removed.versions.filter((version) => !known(version)),
     ...prompt.versions,
   ];
-  if (!first || rest.length >= LIMITS.versions) return refused("versions");
+  if (!first || rest.length >= LIMITS.versions) {
+    return addMissing(library, [asCopy(removed, copyId, titlesOf(library))]);
+  }
   const favorite = prompt.favorite || removed.favorite;
   return done(replacePrompt(library, { ...prompt, favorite, versions: [first, ...rest] }));
 }

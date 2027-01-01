@@ -32,9 +32,17 @@ function removal(state: StudioState, t: Messages) {
       text: format(t.notices.removed, { title: currentVersion(latest).title }),
       takesFocus: true,
       undo: () => {
-        if (!state.run(id, (current) => putBack(current, latest))) return false;
-        if (draft) state.returnDraft(draft);
-        state.open(id, "use");
+        const copyId = crypto.randomUUID();
+        let copy: Prompt | undefined;
+        const restored = state.run(id, (current) => {
+          const outcome = putBack(current, latest, copyId);
+          copy = outcome.ok ? findPrompt(outcome.library, copyId) : undefined;
+          return outcome;
+        });
+        if (!restored) return false;
+        if (draft)
+          state.returnDraft(copy ? { ...draft, id: copyId, base: currentVersion(copy) } : draft);
+        state.open(copy ? copyId : id, "use");
         return true;
       },
     });

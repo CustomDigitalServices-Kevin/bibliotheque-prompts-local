@@ -118,7 +118,7 @@ function Message({ studio }: { studio: Studio }) {
   );
 }
 
-/** The latest offer first. Using it brings back the one before. */
+/** The latest offer first. Using or closing it brings back the one before. */
 function Undo({ studio }: { studio: Studio }) {
   const { t } = useLocale();
   const offer = studio.offers.at(-1);
@@ -142,7 +142,7 @@ function Undo({ studio }: { studio: Studio }) {
         <button
           onClick={() => {
             focusContent();
-            studio.dropOffers(() => true);
+            studio.dropOffers((item) => item === offer);
           }}
         >
           {t.close}

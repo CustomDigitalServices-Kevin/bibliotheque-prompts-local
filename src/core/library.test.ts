@@ -115,8 +115,17 @@ test("restoring what is already current adds nothing", () => {
 
 test("undoing a deletion joins the history of a prompt saved again meanwhile", () => {
   const again = version("encore", 4);
-  const restored = putBack([prompt("a", again)], { ...prompt("a", v1, v2), favorite: true });
+  const restored = putBack(
+    [prompt("a", again)],
+    { ...prompt("a", v1, v2), favorite: true },
+    "copy",
+  );
   expect(restored).toEqual(done([{ ...prompt("a", v1, v2, again), favorite: true }]));
-  expect(putBack([prompt("full", again)], full())).toEqual({ ok: false, problem: "versions" });
-  expect(putBack([], prompt("a", v1))).toEqual(done([prompt("a", v1)]));
+  const both = putBack([prompt("full", again)], full(), "copy");
+  expect(both.ok && both.library.map(({ id, versions }) => [id, versions.length])).toEqual([
+    ["full", 1],
+    ["copy", 50],
+  ]);
+  expect(both.ok && both.library[1]?.versions.at(-1)?.title).toBe("Titre (2)");
+  expect(putBack([], prompt("a", v1), "copy")).toEqual(done([prompt("a", v1)]));
 });

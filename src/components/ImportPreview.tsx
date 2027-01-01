@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import type { Prompt } from "../core/model";
-import { applyImport, type ImportChoice, type ImportItem, planImport } from "../core/transfer";
+import {
+  applyImport,
+  choiceFor,
+  type ImportChoice,
+  type ImportItem,
+  planImport,
+} from "../core/transfer";
 import { useLocale } from "../i18n/context";
 import { format } from "../i18n/format";
 import type { Studio } from "../ui/useStudio";
@@ -15,17 +21,11 @@ interface Props {
 
 type Choices = ReadonlyMap<string, ImportChoice>;
 
-function chosen(item: ImportItem, choices: Choices): ImportChoice {
-  const choice = choices.get(item.prompt.id) ?? (item.status === "new" ? "add" : "skip");
-  return choice === "replace" && !item.replaceable ? "skip" : choice;
-}
-
 function totals(plan: readonly ImportItem[], choices: Choices) {
   const present = plan.filter(({ status }) => status === "present");
-  const both = present.filter((item) => chosen(item, choices) === "both").length;
-  const replaced = present.filter((item) => chosen(item, choices) === "replace").length;
-  const added =
-    plan.filter((item) => item.status === "new" && chosen(item, choices) === "add").length + both;
+  const both = present.filter((item) => choiceFor(item, choices) === "both").length;
+  const replaced = present.filter((item) => choiceFor(item, choices) === "replace").length;
+  const added = plan.filter((item) => choiceFor(item, choices) === "add").length + both;
   return { added, replaced, skipped: plan.length - added - replaced };
 }
 
@@ -40,7 +40,7 @@ function ChoiceForAll({
   setChoices: (choices: Choices) => void;
 }) {
   const { t } = useLocale();
-  const answers = new Set(present.map((item) => chosen(item, choices)));
+  const answers = new Set(present.map((item) => choiceFor(item, choices)));
   const [first] = answers;
   return (
     <Choice<ImportChoice | "mixed">
@@ -102,7 +102,7 @@ export function ImportPreview(props: Props) {
           <ImportItemCard
             key={item.prompt.id}
             item={item}
-            choice={chosen(item, choices)}
+            choice={choiceFor(item, choices)}
             change={(choice) => {
               setChoices(new Map(choices).set(item.prompt.id, choice));
             }}

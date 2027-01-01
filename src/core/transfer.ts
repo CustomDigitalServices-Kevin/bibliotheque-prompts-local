@@ -1,4 +1,4 @@
-import { findPrompt, freeTitle, type Outcome, titlesOf } from "./library";
+import { asCopy, findPrompt, type Outcome, titlesOf } from "./library";
 import {
   currentVersion,
   type Library,
@@ -130,15 +130,15 @@ export function planImport(library: Library, incoming: readonly Prompt[]): Impor
   });
 }
 
-/** Renames the current version so that both prompts can be told apart. */
-function asCopy(prompt: Prompt, id: string, titles: ReadonlySet<string>): Prompt {
-  const current = currentVersion(prompt);
-  const renamed = { ...current, title: freeTitle(current.title, titles) };
-  const [first, ...rest] = prompt.versions;
-  const versions = rest.length
-    ? ([first, ...rest.slice(0, -1), renamed] as const)
-    : ([renamed] as const);
-  return { ...prompt, id, versions };
+/** A choice made before the library moved may no longer apply: the preview and the import agree. */
+export function choiceFor(
+  { prompt, status, replaceable }: ImportItem,
+  choices: ReadonlyMap<string, ImportChoice>,
+): ImportChoice {
+  const choice = choices.get(prompt.id);
+  if (status === "new") return choice === "skip" ? "skip" : "add";
+  if (status === "same") return "skip";
+  return choice === "both" || (choice === "replace" && replaceable) ? choice : "skip";
 }
 
 export interface ImportContext {
@@ -164,15 +164,16 @@ export function applyImport(
   if (moved) return { ok: false, problem: "changed" };
   const result = new Map(library.map((prompt) => [prompt.id, prompt]));
   const titles = titlesOf(library);
-  for (const { prompt, status, replaceable } of fresh) {
-    const choice = choices.get(prompt.id) ?? (status === "new" ? "add" : "skip");
+  for (const item of fresh) {
+    const { prompt } = item;
+    const choice = choiceFor(item, choices);
     const local = result.get(prompt.id);
-    if (status === "new" && choice !== "skip") result.set(prompt.id, prompt);
-    else if (status === "present" && choice === "both") {
+    if (choice === "add") result.set(prompt.id, prompt);
+    else if (choice === "both") {
       const copy = asCopy(prompt, createId(), titles);
       titles.add(currentVersion(copy).title);
       result.set(copy.id, copy);
-    } else if (status === "present" && choice === "replace" && replaceable && local) {
+    } else if (choice === "replace" && local) {
       result.set(prompt.id, { ...local, versions: mergeVersions(local, prompt, now) });
     }
   }

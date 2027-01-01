@@ -2,7 +2,14 @@ import { describe, expect, test } from "vitest";
 import { NOW, prompt, version } from "../test/fixtures";
 import { examplePrompts } from "./examples";
 import { type Library, LIMITS, type Prompt } from "./model";
-import { applyImport, type ImportChoice, planImport, readLibraryFile, serialize } from "./transfer";
+import {
+  applyImport,
+  choiceFor,
+  type ImportChoice,
+  planImport,
+  readLibraryFile,
+  serialize,
+} from "./transfer";
 import { fillTemplate, parseTemplate, variableNames } from "./variables";
 
 const encode = (text: string) => new TextEncoder().encode(text);
@@ -88,6 +95,15 @@ test("asks for a new check when the library changed since the preview", () => {
   const plan = planImport([], [prompt("a", v1)]);
   const result = applyImport([prompt("a", v2)], plan, new Map(), context);
   expect(result).toEqual({ ok: false, problem: "changed" });
+});
+
+test("a choice that no longer applies never does something else", () => {
+  const item = { prompt: prompt("a", v1), replaceable: true };
+  const choose = (status: "new" | "same" | "present", choice: ImportChoice) =>
+    choiceFor({ ...item, status }, new Map([["a", choice]]));
+  expect(choose("new", "replace")).toBe("add");
+  expect(choose("present", "add")).toBe("skip");
+  expect(choose("same", "both")).toBe("skip");
 });
 
 test("a new prompt can be skipped", () => {

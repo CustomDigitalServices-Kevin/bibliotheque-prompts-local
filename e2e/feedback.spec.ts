@@ -176,3 +176,44 @@ test("says what it does with unusual braces and with a hidden prompt", async ({ 
   await page.getByTestId("search").fill("introuvable");
   await expect(page.getByTestId("shown")).toContainText("Le prompt ouvert est masqué");
 });
+
+test("fifty deleted versions come back as a copy, closing one offer keeps the others", async ({
+  page,
+  context,
+}) => {
+  await start(page, [longPrompt(50), filePrompt("b", "Beta", "deux")]);
+  const other = await context.newPage();
+  await openApp(other);
+  await openCard(other, "Long");
+  await other.getByTestId("view-edit").click();
+  await other.getByTestId("edit-text").fill("autre onglet");
+  for (const title of ["Long", "Beta"]) {
+    await openCard(page, title);
+    await page.getByTestId("view-edit").click();
+    await page.getByTestId("remove").click();
+  }
+  await other.getByTestId("save").click();
+  await other.getByTestId("keep-mine").click();
+  await expect(card(page, "Long")).toContainText("1 version");
+  await page.getByTestId("offer").getByRole("button", { name: "Fermer" }).click();
+  await expect(page.getByTestId("offer")).toContainText("Long");
+  await page.getByTestId("undo").click();
+  await expect(card(page, "Long (2)")).toContainText("50 versions");
+  await expect(page.getByTestId("final")).toHaveText("t50");
+  await expect(page.getByTestId("offer")).toHaveCount(0);
+});
+
+test("the import does what its summary says when another tab moves", async ({ page, context }) => {
+  await start(page, [filePrompt("a", "Alpha", "un")]);
+  await importText(page, libraryText([filePrompt("a", "Alpha", "x"), filePrompt("b", "B", "y")]));
+  await page.getByTestId("choice-replace").click();
+  const other = await context.newPage();
+  await openApp(other);
+  await openCard(other, "Alpha");
+  await other.getByTestId("view-edit").click();
+  await other.getByTestId("remove").click();
+  await expect(page.getByTestId("import-summary")).toContainText("2 à ajouter, 0 à remplacer");
+  await page.getByTestId("import-apply").click();
+  await expect(page.getByTestId("notice")).toContainText("Ajoutés\u00a0: 2");
+  await expect(page.getByTestId("card")).toHaveCount(2);
+});

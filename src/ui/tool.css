@@ -248,6 +248,8 @@ summary {
   position: sticky;
   top: 0.5rem;
   z-index: 2;
+  max-height: 50vh;
+  overflow-y: auto;
 }
 /* Messages stay small, and whatever they cover can be scrolled clear of them. */
 .toasts {
